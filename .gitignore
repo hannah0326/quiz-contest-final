@@ -1,0 +1,21 @@
+# 작성: 2026-12-08 02:57 KST
+
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# 클로드 코드: 이 PC의 권한 설정은 올리지 않음
+.claude/settings.local.json
+
+# 의존성과 빌드 결과
+node_modules/
+.next/
+out/
+.vercel/
+
+# 시험 중 생기는 파일
+.playwright-mcp/
+
+# 대화 기록 내보내기(공고: 커밋하지 않음)
+*대화기록*.zip
