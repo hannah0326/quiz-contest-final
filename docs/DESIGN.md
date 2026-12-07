@@ -1,0 +1,149 @@
+<!-- 작성: 2026-12-08 03:20 KST -->
+
+# 설계: 공정한 온라인 퀴즈 대회 웹 앱
+
+- 요구사항은 `docs/PRD.md`의 F·N 번호를 따름
+- 「(제안)」은 공고에 없어 우리가 정한 것. 구현 계획 단계에서 바꿀 수 있음
+- 라이브러리의 구체적인 API는 구현 계획 단계에서 공식 문서(Context7)로 확인한 뒤 정함
+
+## 1. 접근 방식
+
+| 방식 | 내용 | 판단 |
+|---|---|---|
+| A. 서버 제한만(강의 7장) | 서버 코드가 데이터를 걸러 보냄 | 채택 안 함. 제출물에 Supabase 주소와 publishable 키가 들어가므로, 테이블을 닫지 않으면 직접 요청으로 뚫림 |
+| B. RLS만(강의 8장) | 브라우저가 Supabase에 직접 접근하고 RLS가 막음 | 채택 안 함. 시각, 채점, 섞기 규칙을 정책만으로 쓰면 복잡하고 빈틈이 생기기 쉬움 |
+| **C. 둘 다** | 테이블은 RLS로 기본 차단하고, 규칙이 걸린 동작은 DB 함수가 서버 시각으로 처리함. 화면은 Next.js 서버 코드를 거침 | **채택**. 사용자가 고름. 수업에서도 둘 다 막는 것이 가장 좋다고 함 |
+
+### 1.1 원칙
+1. **판단은 DB에서**: 규칙을 판단하는 코드는 DB 함수와 트리거에 둠. Next.js 서버 코드는 화면을 만들고 DB 함수를 부르는 역할만 함. 그래서 화면을 거치든 publishable 키로 직접 부르든 같은 규칙이 적용됨
+2. **기본은 차단**: 모든 `qz_` 테이블에 RLS를 켜고, 꼭 필요한 읽기만 정책으로 엶. 쓰기는 테이블에 직접 하지 않고 DB 함수로만 함
+3. **브라우저가 보낸 값은 믿지 않음**: 사용자는 `auth.uid()`, 시각은 `now()`, 점수는 DB가 계산한 값만 씀
+4. **응답에 안 보일 것은 처음부터 넣지 않음**: 정답, 남의 답안, 이메일은 필요한 사람에게만 DB 함수가 골라서 돌려줌
+5. **secret 키를 쓰지 않음** (제안): 서버 코드도 로그인한 사용자의 세션과 publishable 키로 DB를 부름. 그래야 서버 코드의 실수가 RLS를 건너뛰지 않음. OpenRouter 키만 서버 환경 변수로 둠
+
+## 2. 구성
+
+```
+브라우저 ──> Next.js(App Router, Vercel)
+              ├ 서버 컴포넌트: DB 함수로 읽어 화면을 만듦
+              ├ 서버 액션 / 라우트 핸들러: DB 함수 호출, AI 초안
+              └ OpenRouter 호출(서버에서만)
+           ──> Supabase
+              ├ Auth: 깃허브 OAuth, 이메일·비밀번호
+              ├ 테이블(qz_*) + RLS
+              └ DB 함수(규칙 판단) + 트리거(잠금)
+```
+
+- 응시 화면의 화면 이탈 기록만 브라우저에서 이벤트를 받아 서버 액션(또는 DB 함수)을 부름
+- 환경 변수 이름만 적음: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`(제안), `NEXT_PUBLIC_SUBMITTER`(제안), `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`(Vercel이 넣음)
+
+## 3. DB
+
+### 3.1 테이블 (공고 2.7.3 + 더한 열)
+
+굵은 글씨는 공고가 정한 이름이고, 나머지는 더한 열임(README에 명시함, 공고 2.7.2).
+
+| 테이블 | 열 |
+|---|---|
+| `qz_profiles` | **`user_id`**(PK, `auth.users` 참조), **`display_name`**, **`role`**(`setter`/`player`), `created_at` |
+| `qz_contests` | **`id`**, **`setter_id`**, **`title`**, **`starts_at`**, **`ends_at`**, `created_at` |
+| `qz_contest_sources`(더함) | `contest_id`(PK, `qz_contests` 참조), `source_text`(대회의 자료), `updated_at` |
+| `qz_questions` | **`id`**, **`contest_id`**, **`body`**, **`choices`**(`text[]` 4개), **`correct_choice`**(1~4), **`approved`**, `criterion`, `evidence`, `evidence_source`, `origin`(`manual`/`ai`), `created_at` |
+| `qz_attempts` | **`id`**, **`contest_id`**, **`player_id`**, **`started_at`**, **`submitted_at`**, **`score`**, `is_late`, `leave_count`, `question_order`(문항 id 배열), `choice_orders`(문항별 선택지 순서, `jsonb`) |
+| `qz_responses` | **`attempt_id`**, **`question_id`**, **`choice`**(1~4, 섞기 전 번호). PK는 (`attempt_id`, `question_id`) |
+
+- 자료를 별도 테이블 `qz_contest_sources`에 둔 것은 제안임
+  - 까닭: 근거 문장이 자료에서 그대로 따온 문장이라, 자료가 응시자에게 보이면 답의 단서가 됨. `qz_contests`는 외부인도 읽어야 하므로 같은 행에 두면 RLS로 열만 가릴 수 없음
+- 제약
+  - `qz_attempts`에 (`contest_id`, `player_id`) 유일 제약 → 한 대회 한 응시(F17)
+  - `qz_contests`에 `ends_at - starts_at`이 6분 이상 24시간 이하인지 검사(F7)
+  - `qz_questions.choices`는 길이 4, `correct_choice`·`qz_responses.choice`는 1~4
+
+### 3.2 RLS 정책 (읽기)
+
+| 테이블 | 누가 읽나 |
+|---|---|
+| `qz_profiles` | 본인 행만 |
+| `qz_contests` | 누구나(외부인 포함). 대회 목록과 대회 화면용 |
+| `qz_contest_sources` | 그 대회의 출제자만 |
+| `qz_questions` | 그 대회의 출제자만. **응시자와 외부인은 테이블을 직접 읽을 수 없음**(정답 열이 같은 행에 있기 때문) |
+| `qz_attempts` | 본인 응시만 |
+| `qz_responses` | 본인 응시의 답만 |
+
+- 쓰기(INSERT, UPDATE, DELETE) 정책은 두지 않음. 모든 쓰기는 아래 DB 함수로만 함
+- `anon`, `authenticated` 역할의 테이블 권한도 필요한 SELECT만 남기고 거둠
+- 테이블에 직접 하는 쓰기까지 막혔는지는 시험 계획에서 직접 요청으로 확인함
+
+### 3.3 DB 함수
+
+모두 `security definer`로 만들고 안에서 `auth.uid()`와 `now()`로 판단함. 막을 때는 「막힘: 까닭」 형식의 오류를 냄.
+
+- `security definer` 함수는 `search_path`를 고정함
+- 실행 권한: Postgres는 새 함수의 실행 권한을 기본으로 모두(`public`)에게 주므로, 만든 뒤 `public`과 `anon`의 실행 권한을 거두고 필요한 역할에만 줌. `anon`에는 `qz_leaderboard`만 줌
+
+| 함수 | 하는 일과 검사 |
+|---|---|
+| `qz_choose_role(role, display_name)` | 프로필이 없을 때만 만듦. 이미 있으면 막힘(F4, F29) |
+| `qz_create_contest(title, starts_at, ends_at, source_text)` | 출제자인지, 시작 시각이 지금 이후인지, 길이 6분~24시간인지(F5~F7) |
+| `qz_update_contest(...)`, `qz_save_source(...)` | 대회의 출제자인지, 시작 전인지(F9, F10) |
+| `qz_save_question(...)` | 대회의 출제자인지, 시작 전인지. 초안(`approved = false`)으로 저장(F11, F13) |
+| `qz_approve_question(id)` | 출제자, 시작 전, 아직 초안인지 확인. 승인 조건 4가지 검사(F14) |
+| `qz_delete_question(id)`, 승인 취소 | 출제자, 시작 전(F9) |
+| `qz_start_attempt(contest_id)` | 응시자인지, 자기 대회가 아닌지, 시작~종료 사이인지, 승인 문항이 5~20개인지, 기존 응시가 없는지. 순서를 섞어 저장(F16~F19) |
+| `qz_get_attempt(attempt_id)` | 본인 응시의 문항과 섞인 선택지를 돌려줌. **정답은 넣지 않음**. 시간이 지나도 돌려줌(F20, F21) |
+| `qz_submit_attempt(attempt_id, answers)` | 본인, 미제출인지 확인. `submitted_at = now()`, 지각 여부, 점수 계산(지각이면 0점)(F21, F22, F24) |
+| `qz_record_leave(attempt_id)` | 본인, 미제출일 때 `leave_count`를 1 올림(F23) |
+| `qz_my_answers(contest_id)` | 본인 답안과 점수. 정답 공개 시각 전에는 정답과 맞고 틀림을 넣지 않음(F25, F26) |
+| `qz_leaderboard(contest_id)` | 누구나 부를 수 있음. 제한 시간 안에 낸 응시만, 순위·이름·점수·걸린 시간만 돌려줌(F28) |
+| `qz_attempt_list(contest_id)` | 대회의 출제자만. 응시마다 이름, 제출 상태, `leave_count`를 돌려줌. 이메일은 넣지 않음(F23) |
+
+- 승인 조건의 세부 판정 (제안)
+  - 최상급 표현: 본문(선택지 포함, 제안)에 6개 낱말 가운데 하나라도 들어 있으면 판단 기준이 비어 있지 않아야 함
+  - 근거 문장: 앞뒤 공백을 지우고, 연속 공백을 하나로 줄인 뒤 자료 안에 그대로 들어 있어야 함
+  - 선택지: 앞뒤 공백을 지운 4개가 모두 달라야 하고 비어 있지 않아야 함
+- 제출 답안 검사: 그 응시의 문항에 대한 답만 받고, 선택지 번호는 1~4(섞기 전 번호)여야 함. 답하지 않은 문항은 틀린 것으로 셈 (제안)
+- 지각 판정: `now() > started_at + 5분`이면 지각
+- 걸린 시간: `floor(extract(epoch from submitted_at - started_at))`
+- 순위: 점수 내림차순, 걸린 시간 오름차순으로 `rank()`(같으면 같은 순위, 다음은 건너뜀)
+- 정답 공개 시각: `ends_at + 5분`
+
+### 3.4 트리거 (두 번째 잠금)
+- 대회 시작 뒤에는 `qz_contests`의 시각·자료와 `qz_questions`의 변경을 막는 트리거를 둠. 나중에 함수를 잘못 고쳐도 규칙이 지켜지게 함(F9)
+- `qz_profiles.role` 변경과 `qz_attempts`의 `score`, `submitted_at`, `started_at` 변경을 막는 트리거를 둠. 제출 함수 안에서 한 번만 바꾸는 경우는 허용함(F29)
+
+## 4. 화면 (공고 2.6)
+
+| 경로 | 보이는 것과 표지 |
+|---|---|
+| `/` | 대회 목록 전체(`contest-link`, 쪽 나누기 없음), 로그인 칸(`login-email`, `login-password`, `login-submit`, `login-github`), `logout`, 출제자에게 `contest-new` |
+| `/onboarding` | 역할 선택(처음 한 번) |
+| `/contests/new` | `contest-title`, `contest-starts`(`datetime-local`), `contest-ends`, `contest-save`, `result` |
+| `/contests/[id]` | 대회 정보와 시각, `leaderboard-link` |
+| ├ 출제자 | `source-text`, `source-save`, `ai-draft`, 문항 입력(`question-body`, `question-choice-1~4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`), 초안 카드(본문 글 + `question-approve`), 「응시 목록」 링크, `result` |
+| └ 응시자 | 응시 전: `start-attempt`. 응시 중: 이어 풀기 링크(표지 없음). 제출 뒤: `my-answers-link`. `result` |
+| `/contests/[id]/attempt` | 문항 전체(`attempt-question`), 그 안의 선택지(`answer-choice`), 남은 시간, 화면 이탈 횟수 안내, `submit-answers`, `result` |
+| `/contests/[id]/my` | `my-answers` 안에 `my-score`, `my-answer-row`(`my-choice`, 공개 뒤 `correct-choice`) |
+| `/contests/[id]/leaderboard` | `leaderboard-row`(`rank`, `name`, `score`, `elapsed`는 숫자만) |
+| `/contests/[id]/attempts` | 출제자의 응시 목록(`leave-count`) |
+| 모든 화면 아래쪽 | `build-sha`(앞 7자리), `submitter` |
+
+- 시각 입력: `datetime-local` 값에는 오프셋이 없으므로 서버에서 `+09:00`을 붙여 읽음. 이미 오프셋이 있으면 그대로 읽음(F8)
+- 화면 이탈 감지: 응시 화면에서 탭 숨김(`visibilitychange`)과 창 포커스 잃음(`blur`)을 받아 기록함. 한 번 벗어날 때 두 이벤트가 함께 와도 1번으로 셈 (제안)
+- 화면 표시는 공고 2.4의 세 방식 가운데 하나를 씀. 하지만 어느 경우든 DB 함수가 다시 막음
+
+## 5. AI 초안 (공고 2.5)
+- 라우트 핸들러(또는 서버 액션)가 출제자와 시작 전인지 확인한 뒤, 저장된 자료로 OpenRouter를 부름
+- 응답은 JSON(본문, 선택지 4개, 정답, 판단 기준, 근거 문장, 근거의 출처)으로 받기를 요구하고, 형식을 검사한 뒤 `qz_save_question`으로 초안을 저장함(`origin = 'ai'`)
+- 실패(키 없음, 네트워크 오류, 시간 초과, 형식 오류)하면 `result`에 「실패: 까닭」을 보여 주고, 손으로 넣는 칸을 가리킴
+- AI가 만든 초안도 같은 승인 조건을 거침
+
+## 6. 로그인과 계정
+- 깃허브 OAuth: Supabase Auth에 깃허브 공급자를 켜고, 돌아올 주소를 배포 주소로 둠
+- 이메일 로그인은 채점용 계정에만 씀. 아무나 이메일로 가입하지 못하게 이메일 가입은 끔 (제안)
+- 채점용 계정 5개는 대시보드에서 확인 메일 없이 만들고, `qz_profiles`에 역할과 표시 이름을 넣음. 비밀번호는 사용자가 직접 넣음
+
+## 7. 구현자에게 남긴 것
+- 라이브러리 버전과 구체적 API(`@supabase/ssr` 등): 구현 계획 단계에서 공식 문서로 확인함
+- 화면 꾸밈, 남은 시간 표시 방식, 문구
+- OpenRouter 모델 선택
+- 시험 방법의 세부 사항은 `docs/TEST-PLAN.md`에서 정함
