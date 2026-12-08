@@ -30,7 +30,7 @@
 ## 시험 방법
 
 - **DB 규칙:** pgTAP 시험 파일 `supabase/tests/*.sql`. 파일마다 `begin; ... rollback;`이라 데이터가 남지 않음. Supabase MCP의 SQL 실행으로 개발 프로젝트에서 돌림. 기대 결과: 마지막 `finish()` 출력에 `not ok`가 없음
-- 사용자 흉내: `set local role authenticated; set local request.jwt.claim.sub = '<uuid>';`, 외부인은 `set local role anon;`
+- 사용자 흉내: `set local role authenticated; set local request.jwt.claim.sub = '<uuid>';`, 외부인은 `set local role anon; set local request.jwt.claim.sub = '';`(`auth.uid()`는 역할이 아니라 sub를 읽으므로 sub도 비워야 함)
 - 시험 데이터: `postgres` 권한으로 `auth.users`, `qz_*`에 직접 넣음. 시작한 대회가 필요하면 시작 전 대회와 문항을 넣은 뒤 `starts_at`, `ends_at`을 과거로 옮김(트리거는 **옮기기 전** 시각을 보므로 허용됨). 지각 응시는 `started_at = now() - interval '6 minutes'`로 바로 넣음
 - 공통 시험 데이터는 `supabase/tests/_fixtures.sql`의 함수 `qz_test_seed()`로 만듦(과제 3)
 - **순수 함수:** Vitest(`npm test`)
@@ -240,7 +240,7 @@
   ```
 - 만듦: `qz_leaderboard(p_contest_id uuid) returns table(rank bigint, name text, score int, elapsed int)` → `anon`에도 실행 권한
 - 만듦: `qz_attempt_list(p_contest_id uuid) returns table(name text, started_at timestamptz, submitted_at timestamptz, is_late boolean, leave_count int)`
-- 만듦: `qz_contest_view(p_contest_id uuid) returns jsonb` → 대회 화면용. 누구에게나 `id, title, starts_at, ends_at, setter_name`. 출제자 본인에게만 `source_text`와 문항 전체(정답 포함)
+- 만듦: `qz_contest_view(p_contest_id uuid) returns jsonb` → 대회 화면용. `anon`에도 실행 권한. 누구에게나(외부인 포함) `id, title, starts_at, ends_at, setter_name`. 출제자 본인에게만 `source_text`와 문항 전체(정답 포함)
 
 - [ ] **8-1.** 시험 작성
   - 공개 전 `qz_my_answers`: `revealed = false`, 모든 행의 `correct_choice_text`가 null
@@ -250,6 +250,7 @@
   - 순위표를 `anon`으로 부름 → 성공. 반환 열에 이메일 없음
   - `qz_attempt_list`: 출제자 A → 행이 있고 `leave_count` 맞음. 출제자 B, 응시자 P, `anon` → `막힘%` 또는 `42501`
   - `qz_contest_view`를 응시자 P로 부름 → JSON에 `correct_choice`, `source_text` 없음
+  - `qz_contest_view`를 `anon`(sub 비움)으로 부름 → 제목은 있고 `correct_choice`, `source_text`, `questions` 없음, `is_owner = false`
 - [ ] **8-2.** 실행해 실패 확인
 - [ ] **8-3.** 구현 후 적용. 걸린 시간은 `floor(extract(epoch from submitted_at - started_at))::int`, 순위는 `rank() over (order by score desc, elapsed asc)`
 - [ ] **8-4.** 시험 통과

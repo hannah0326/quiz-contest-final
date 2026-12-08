@@ -79,7 +79,7 @@
 모두 `security definer`로 만들고 안에서 `auth.uid()`와 `now()`로 판단함. 막을 때는 「막힘: 까닭」 형식의 오류를 냄.
 
 - `security definer` 함수는 `search_path`를 고정함
-- 실행 권한: Postgres는 새 함수의 실행 권한을 기본으로 모두(`public`)에게 주므로, 만든 뒤 `public`과 `anon`의 실행 권한을 거두고 필요한 역할에만 줌. `anon`에는 `qz_leaderboard`만 줌
+- 실행 권한: Postgres는 새 함수의 실행 권한을 기본으로 모두(`public`)에게 주므로, 만든 뒤 `public`과 `anon`의 실행 권한을 거두고 필요한 역할에만 줌. `anon`에는 `qz_leaderboard`와 `qz_contest_view`만 줌(외부인도 대회 화면과 순위표를 봄)
 
 | 함수 | 하는 일과 검사 |
 |---|---|
@@ -95,8 +95,9 @@
 | `qz_submit_attempt(attempt_id, answers)` | 본인, 미제출인지 확인. `submitted_at = now()`, 지각 여부, 점수 계산(지각이면 0점)(F21, F22, F24) |
 | `qz_record_leave(attempt_id)` | 본인, 미제출일 때 `leave_count`를 1 올림(F23) |
 | `qz_my_answers(contest_id)` | 본인 답안과 점수. 정답 공개 시각 전에는 정답과 맞고 틀림을 넣지 않음(F25, F26) |
-| `qz_leaderboard(contest_id)` | 누구나 부를 수 있음. 제한 시간 안에 낸 응시만, 순위·이름·점수·걸린 시간만 돌려줌(F28) |
+| `qz_leaderboard(contest_id)` | 누구나 부를 수 있음. 대회 진행 중에도 보임. 제한 시간 안에 낸 응시만, 순위·이름·점수·걸린 시간만 돌려줌(F28) |
 | `qz_attempt_list(contest_id)` | 대회의 출제자만. 응시마다 이름, 제출 상태, `leave_count`를 돌려줌. 이메일은 넣지 않음(F23) |
+| `qz_contest_view(contest_id)` | 누구나(외부인 포함) 부를 수 있음. 제목, 시각, 출제자 이름을 돌려줌. **자료와 정답 포함 문항은 출제자 본인에게만** 줌. 외부인은 `auth.uid()`가 없어 본인 판정이 `false`임 |
 
 - 승인 조건의 세부 판정 (제안)
   - 최상급 표현: 본문(선택지 포함, 제안)에 6개 낱말 가운데 하나라도 들어 있으면 판단 기준이 비어 있지 않아야 함

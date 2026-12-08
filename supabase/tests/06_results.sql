@@ -2,7 +2,7 @@
 -- 과제 8 시험: 내 답안(정답 공개 시각), 순위표, 응시 목록, 대회 화면 조회
 -- _fixtures.sql 뒤에 이어 붙여 실행함
 
-select plan(24);
+select plan(27);
 
 -- 시험용 대회(관리자 권한으로 만듦). 자료와 문항을 넣은 뒤 시각을 옮김
 --   c10: 1분 전에 끝남 → 정답 공개 전(종료 + 5분 전)
@@ -155,6 +155,24 @@ insert into tap_out(line) select ok(
   and jsonb_array_length(qz_contest_view('00000000-0000-0000-0000-000000000c10') -> 'questions') = 5
   and (qz_contest_view('00000000-0000-0000-0000-000000000c10') -> 'questions' -> 0 ->> 'correct_choice') = '1',
   't_contest_view: 출제자 본인에게는 자료와 정답 포함 문항 전체를 줌');
+
+-- 외부인: 대회 화면은 보되 자료와 정답은 받지 않음(공고: 외부인도 대회 목록·대회 화면·순위표)
+-- auth.uid()는 역할이 아니라 request.jwt.claim.sub를 읽으므로, 외부인 흉내는 sub도 비워야 함
+-- (실제 외부인 요청은 공개 키 JWT라 sub가 없음)
+set local role anon;
+set local request.jwt.claim.sub = '';
+insert into tap_out(line) select is(
+  qz_contest_view('00000000-0000-0000-0000-000000000c10') ->> 'title', '공개 전 대회',
+  't_contest_view_anon: 외부인도 대회 화면을 봄');
+insert into tap_out(line) select ok(
+  qz_contest_view('00000000-0000-0000-0000-000000000c10')::text not like '%correct_choice%'
+  and qz_contest_view('00000000-0000-0000-0000-000000000c10')::text not like '%source_text%'
+  and qz_contest_view('00000000-0000-0000-0000-000000000c10')::text not like '%공개 전 대회 자료%'
+  and not (qz_contest_view('00000000-0000-0000-0000-000000000c10') ? 'questions'),
+  't_contest_view_anon: 외부인에게는 자료, 문항, 정답이 없음');
+insert into tap_out(line) select is(
+  (qz_contest_view('00000000-0000-0000-0000-000000000c10') ->> 'is_owner')::boolean, false,
+  't_contest_view_anon: 외부인은 is_owner = false');
 
 select string_agg(line, E'\n' order by n) || E'\n' || coalesce((select string_agg(f, E'\n') from finish() f), '') as tap
   from tap_out;
