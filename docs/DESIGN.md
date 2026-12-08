@@ -84,10 +84,11 @@
 | 함수 | 하는 일과 검사 |
 |---|---|
 | `qz_choose_role(role, display_name)` | 프로필이 없을 때만 만듦. 이미 있으면 막힘(F4, F29) |
-| `qz_create_contest(title, starts_at, ends_at, source_text)` | 출제자인지, 시작 시각이 지금 이후인지, 길이 6분~24시간인지(F5~F7) |
-| `qz_update_contest(...)`, `qz_save_source(...)` | 대회의 출제자인지, 시작 전인지(F9, F10) |
+| `qz_create_contest(title, starts_at, ends_at)` | 출제자인지, 시작 시각이 지금 이후인지, 길이 6분~24시간인지(F5~F7) |
+| `qz_update_contest(...)` | 대회의 출제자인지, 시작 전인지, 길이 규칙(F5~F7, F9) |
+| `qz_save_source(contest_id, source_text)` | 대회의 출제자인지, 시작 전인지. 자료는 대회마다 1개(넣거나 고침). 승인한 문항이 있으면 내용 변경을 막음(F10) |
 | `qz_save_question(...)` | 대회의 출제자인지, 시작 전인지. 초안(`approved = false`)으로 저장(F11, F13) |
-| `qz_approve_question(id)` | 출제자, 시작 전, 아직 초안인지 확인. 승인 조건 4가지 검사(F14) |
+| `qz_approve_question(id)` | 출제자, 시작 전, 아직 초안인지 확인. 자료가 있는지와 승인 조건 4가지 검사(F14) |
 | `qz_delete_question(id)`, 승인 취소 | 출제자, 시작 전(F9) |
 | `qz_start_attempt(contest_id)` | 응시자인지, 자기 대회가 아닌지, 시작~종료 사이인지, 승인 문항이 5~20개인지, 기존 응시가 없는지. 순서를 섞어 저장(F16~F19) |
 | `qz_get_attempt(attempt_id)` | 본인 응시의 문항과 섞인 선택지를 돌려줌. **정답은 넣지 않음**. 시간이 지나도 돌려줌(F20, F21) |
@@ -109,6 +110,7 @@
 
 ### 3.4 트리거 (두 번째 잠금)
 - 대회 시작 뒤에는 `qz_contests`의 시각·자료와 `qz_questions`의 변경을 막는 트리거를 둠. 나중에 함수를 잘못 고쳐도 규칙이 지켜지게 함(F9)
+- 승인한 문항이 있는 대회의 자료 내용 변경·삭제를 막는 트리거를 둠(`qz_sources_lock`에 더함, F10)
 - `qz_profiles.role` 변경과 `qz_attempts`의 `score`, `submitted_at`, `started_at` 변경을 막는 트리거를 둠. 제출 함수 안에서 한 번만 바꾸는 경우는 허용함(F29)
 
 ## 4. 화면 (공고 2.6)

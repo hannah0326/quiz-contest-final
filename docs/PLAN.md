@@ -167,6 +167,7 @@
 - 만듦: `qz_unapprove_question(p_id uuid) returns void`, `qz_delete_question(p_id uuid) returns void`
 - 만듦: `qz_check_question(p_id uuid) returns text` → 통과하면 `null`, 아니면 첫 위반 까닭(승인 함수가 씀, 화면에서도 미리 보여 줄 수 있음)
 - 만듦: 트리거 `qz_questions_lock` → 대회가 시작했으면 넣기·고치기·지우기 막음
+- 고침: 트리거 `qz_sources_lock`(과제 5) → 승인한 문항이 있으면 자료 내용 변경·삭제도 막음(과제 5에서 찾은 허점, 커밋 91aae13)
 - 근거 비교 규칙: `regexp_replace(trim(x), '\s+', ' ', 'g')`로 자료와 근거를 둘 다 정리한 뒤 `position(근거 in 자료) > 0`
 - 최상급 검사 대상: 본문과 선택지 4개
 
@@ -175,6 +176,8 @@
   - 본문에 「가장」, 기준 비어 있음 → `막힘%`. 기준 채우면 승인됨
   - `t_superlative_in_choice`: 선택지에만 「최초」, 기준 비어 있음 → `막힘%`
   - 근거가 자료에 없음 → `막힘%`. 근거 빈칸 → `막힘%`
+  - `t_approve_without_source`: 자료를 저장하지 않은 대회의 문항 승인 → `막힘%`
+  - `t_source_locked_by_approval`: 승인 문항이 있는 대회의 `qz_save_source`(다른 내용) → `막힘%`, `postgres`로 바꿔도 `막힘%`. 승인을 취소하면 저장됨
   - `t_evidence_whitespace`: 자료에는 줄바꿈과 두 칸 공백, 근거에는 한 칸 → 승인됨
   - 출처 빈칸 → `막힘%`
   - 선택지 둘이 공백만 다름(`'서울'`, `' 서울 '`) → `막힘%`. 빈 선택지 → `막힘%`
@@ -291,6 +294,8 @@
 **인터페이스:**
 - 서버 액션 `saveSource`, `saveQuestion`, `approveQuestion`, `unapproveQuestion`, `deleteQuestion` → 모두 `{ result: string }`, DB 함수(과제 5·6) 호출
 - 대회 화면 데이터는 `qz_contest_view`(과제 8)로만 읽음
+- 화면 순서: 자료 칸(`source-text`, `source-save`)을 문항 칸보다 위에 둠. 채점 프로그램은 문항 전에 자료를 넣고 `source-save`를 누름(공고 2.6.10, 12/4판). 저장 결과는 `result`에 보임
+- 승인 문항이 있을 때 자료 저장 → `result`가 「막힘」으로 시작함(먼저 승인 취소)
 - 초안 카드: `<article>` 1개 안에 본문 글(`<p>`)과 `question-approve` 단추. 승인한 문항 카드에는 `question-approve` 없음, 승인 취소 단추는 표지 `question-unapprove`
 
 - [ ] **11-1.** 표지 확인: `source-text`, `source-save`, `ai-draft`, `question-body`, `question-choice-1~4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`, `question-approve`, 「응시 목록」 링크
