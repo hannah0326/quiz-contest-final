@@ -55,7 +55,7 @@
 - [ ] **0-1.** Supabase에 이 과제 전용 새 프로젝트를 만듦
 - [ ] **0-2.** Authentication → Providers에서 GitHub를 켬(깃허브 OAuth 앱의 Client ID·Secret은 사용자가 입력). Email 공급자와 그 안의 「Confirm email」은 켜 둠. **「Allow new users to sign up」도 켜 둠**(끄면 깃허브 첫 로그인까지 막힘, DESIGN 6절)
 - [ ] **0-3.** 이 저장소의 클로드 설정에 Supabase MCP를 이 프로젝트로 연결함
-- [ ] **0-4.** 저장소 맨 위 `.env.local`에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `NEXT_PUBLIC_SUBMITTER`를 넣음
+- [ ] **0-4.** 저장소 맨 위 `.env`에(`.env.local`은 만들지 않음. 값이 겹치면 `.env.local`이 이김) `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `NEXT_PUBLIC_SUBMITTER`를 넣음
 - [ ] **0-5.** 확인: 클로드가 Supabase MCP로 테이블 목록을 불러 빈 목록이 나옴
 
 ### 과제 1: Next.js 뼈대와 화면 아래쪽 표시
