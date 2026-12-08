@@ -19,3 +19,10 @@ out/
 
 # 대화 기록 내보내기(공고: 커밋하지 않음)
 *대화기록*.zip
+
+# Next.js·TypeScript가 만드는 파일
+next-env.d.ts
+*.tsbuildinfo
+/coverage
+*.pem
+.DS_Store
