@@ -1,6 +1,7 @@
 // 작성: 2026-12-10 17:01 KST
 // 출제자 칸: 자료(문항 칸보다 위), AI 초안, 문항 넣기, 초안 카드와 승인, 응시 목록 링크(공고 2.6.4·2.6.5항)
 // 화면의 result 표지는 하나만 두고 마지막 결과를 보여 줌(채점 프로그램이 표지로 찾으므로)
+// result는 화면 아래에 고정함. 아래쪽 카드에서 승인이 막혀도 글이 보이게(사용자가 발견, 증거 E18, 2026-12-10 고침)
 // 칸은 상태로 잡아 두어 「막힘」이어도 넣은 값이 남음. 저장이 되면 문항 칸을 비움(사용자 요청, 증거 E16)
 'use client';
 
@@ -168,12 +169,6 @@ export function SetterPanel(props: {
         </>
       )}
 
-      {result && (
-        <p data-testid="result" role="status">
-          {result}
-        </p>
-      )}
-
       <h2>문항({questions.length}개)</h2>
       {questions.map((x) => (
         <article key={x.id} className="question-card">
@@ -210,6 +205,29 @@ export function SetterPanel(props: {
             ))}
         </article>
       ))}
+
+      {result && (
+        <>
+          {/* 고정한 글이 마지막 카드를 가리지 않게 빈자리를 둠 */}
+          <div style={{ height: '4rem' }} />
+          <p
+            data-testid="result"
+            role="status"
+            style={{
+              position: 'fixed',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              margin: 0,
+              padding: '0.75rem 1rem',
+              background: result.startsWith('막힘') || result.startsWith('실패') ? '#fde8e8' : '#e8f4fd',
+              borderTop: '1px solid #999',
+            }}
+          >
+            {result}
+          </p>
+        </>
+      )}
     </section>
   );
 }
