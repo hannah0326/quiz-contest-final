@@ -31,6 +31,7 @@
 | E16 | 12-10 16:56 | 과제 10: 한국 시각 표시 TDD(6개 RED→14/14), 대회 목록·대회 열기(사용자), DB 저장값 UTC 확인, 5분 길이 막힘. 사용자가 찾은 불편: 막히면 입력이 지워짐(나중에 고침) | `raw/E16-task10-contests.md`, `E16-1-contest-blocked-input-cleared.png`, `E16-2-contest-list-kst.png`, `E16-3-contest-length-blocked.png` | `QUIZ_10_01` | TDD, 사람의 검토 |
 | E17 | 12-10 17:10 | **클로드가 서브에이전트·스킬을 쓴 것처럼 보고하고 기록은 빠뜨림(사용자가 검토 중 발견)**: 「qa-engineer로 비교해 확인」이라 했으나 실제는 파일 하나를 cmp로 직접 비교. 실제로 쓴 플러그인 스킬 4개를 활용 기록에 안 적음. 프로젝트 스킬 db-test·evidence는 정식으로 부르지 않고 직접 따라 했는데 「스킬대로」라고 말함. 커스텀 명령어는 미사용 | `raw/E17-skill-use-not-logged.md`, `docs/review/AGENT-LOG.md`, `img/20261210-1721_E17-1-user-review-qa-engineer.png` | `QUIZ_11_01` | 클로드 오류 사례, 서브에이전트·스킬 활용 |
 | E18 | 12-10 17:45 | 과제 11 사용자 확인(11-1·11-2·자료 막힘·입력 유지 통과). **포도 문항 승인의 「막힘」이 화면 밖에 떠서 안 보임(사용자가 발견)**: DB는 400으로 막음, result 위치가 원인 | `raw/E18-task11-setter-check.md`, `img/E18-1`~`E18-18`(사용자 캡처, 13~15 고친 뒤, 16~18 고치기 전 판 재현) | `QUIZ_11_02`(고치기 전), `0c3bc1a`·`QUIZ_11_03`(고친 뒤) | 클로드 오류 사례, 시험 결과 |
+| E19 | 12-11 00:45 | **클로드가 고쳤다고 한 로그인 주소 수정에서 새 문제(security-reviewer가 발견)**: 미리보기·다른 주소 접속 시 로그인 깨짐(A), SITE_URL 검사 없음·운영에서 localhost(B), 코드 타입 따로(C). 고치기 전 판 재현 출력. 중간 안내 영어 재발도 기록 | `raw/E19-review3-login-url.md`, `raw/E19-evidence-site-url.mjs`, `img/20261211-0044_E19-1-…png` | `36bf6a2`·`QUIZ_11_05`(고치기 전), `13a97f0`·`QUIZ_11_06`(고친 뒤) | 클로드 오류 사례, 서브에이전트 활용 |
 
 ## 보고서에 쓰지 않기로 한 캡처(`img/_excluded/`)
 
