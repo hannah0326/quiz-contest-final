@@ -299,11 +299,11 @@
 - 승인 문항이 있을 때 자료 저장 → `result`가 「막힘」으로 시작함(먼저 승인 취소)
 - 초안 카드: `<article>` 1개 안에 본문 글(`<p>`)과 `question-approve` 단추. 승인한 문항 카드에는 `question-approve` 없음, 승인 취소 단추는 표지 `question-unapprove`
 
-- [ ] **11-1.** 표지 확인: `source-text`, `source-save`, `ai-draft`, `question-body`, `question-choice-1~4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`, `question-approve`, 「응시 목록」 링크
-- [ ] **11-2.** 자료 저장 → 근거가 자료에 있는 문항 저장 → 그 본문이 보이는 카드의 승인 단추 → 승인됨
-- [ ] **11-3.** 근거가 자료에 없는 문항 승인 → `result`가 「막힘」으로 시작함
-- [ ] **11-4.** 응시자 화면과 외부인 화면에 위 표지가 하나도 없음
-- [ ] **11-5.** 커밋: `feat: 출제자 대회 화면과 응시 목록`
+- [x] **11-1.** 표지 확인: `source-text`, `source-save`, `ai-draft`, `question-body`, `question-choice-1~4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`, `question-approve`, 「응시 목록」 링크
+- [x] **11-2.** 자료 저장 → 근거가 자료에 있는 문항 저장 → 그 본문이 보이는 카드의 승인 단추 → 승인됨
+- [x] **11-3.** 근거가 자료에 없는 문항 승인 → `result`가 「막힘」으로 시작함(처음엔 글이 화면 밖에 떠서 안 보임, E18에서 고침)
+- [ ] **11-4.** 응시자 화면과 외부인 화면에 위 표지가 하나도 없음(외부인 확인함, 응시자는 응시자 계정이 생기면 확인)
+- [x] **11-5.** 커밋: `feat: 출제자 대회 화면과 응시 목록`(b41e9d6 고치기 전, 고친 커밋은 따로)
 
 ### 과제 12: AI 초안
 
@@ -358,5 +358,5 @@
 
 ## 사용자 요청으로 나중에 고칠 것
 
-- (2026-12-10, 과제 10 확인 중 사용자 요청) 폼이 「막힘」·「실패」로 막혀도 넣었던 값이 지워지지 않게 함. 대회 열기부터, 같은 방식의 폼(문항 넣기, 자료 저장 등)에도 적용. 액션이 받은 값을 돌려주고 칸의 `defaultValue`로 다시 채움(증거 E16)
+- **[고침: 과제 11, 사용자 확인 E18-12]** (2026-12-10, 과제 10 확인 중 사용자 요청) 폼이 「막힘」·「실패」로 막혀도 넣었던 값이 지워지지 않게 함. 대회 열기부터, 같은 방식의 폼(문항 넣기, 자료 저장 등)에도 적용. 액션이 받은 값을 돌려주고 칸의 `defaultValue`로 다시 채움(증거 E16)
 - 시험용 대회 「시험용 대회1」(2026-12-15 09:00 시작)을 시작 전에 정리함. 지우기 전에 사용자에게 물음
