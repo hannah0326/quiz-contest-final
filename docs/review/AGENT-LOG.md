@@ -58,6 +58,15 @@
 | 2026-12-11 00:51 | Context7(MCP, `/websites/openrouter_ai`) | OpenRouter chat completions 요청 형식과 structured outputs(`response_format` json_schema) 확인 | `lib/ai/draft.ts` | 주소·헤더·스키마 형식 | 그대로 반영 |
 | 2026-12-11 00:53 | 앱 안 브라우저(MCP `Claude_Browser`) | 과제 12 화면 확인을 하려 했으나 앱 안 브라우저가 로그인되어 있지 않음(비밀번호는 클로드가 넣지 않음) | `docs/checks/task12-user-check.md` | 화면 확인은 사용자 확인으로 넘김 | — |
 | 2026-12-11 01:21 | `evidence` 스킬의 `capture.ps1`(Skill 도구로 다시 부르지 않고 절차를 따름) | E22 클로드 창 캡처(잘못된 안내와 사용자 지적) | `img/20261211-0121_E22-2-…png` | — | — |
+| 2026-12-11 02:24 | 앱 안 브라우저(MCP `Claude_Browser`, PDF 보기) | 과제 13 시작 전 공고 PDF 4·7쪽(응시 규칙 12/4 추가분) 다시 읽기 시도 | — | 칸이 좁아 확대 읽기가 안 됨. 과제 12 때 확대해 본 같은 쪽 화면(이 대화에 있음)으로 대조 | — |
+| 2026-12-11 02:24 | Supabase MCP(`execute_sql`, 읽기만) | 과제 13 시험에 쓸 계정·대회 현황(역할·표시 이름·대회 수만, 이메일은 안 봄) | (대화 보고) | 프로필은 출제자 1개뿐, 응시자 계정 없음 | 사용자 결정 기다림 |
+| 2026-12-11 02:30 | Supabase MCP(`execute_sql`, 쓰기: 시험 데이터) | 사용자 결정대로 「시험용 대회2」(id 211042b2-…, 2분 뒤 시작·8시간, 자료 5문장)와 승인 문항 5개를 SQL로 바로 넣음(앱 화면을 거치지 않음) | (PLAN 과제 13 결정) | 넣기 성공(트리거가 막지 않음: 시작 전에 넣음) | 12/15 09시 전 정리 대상 |
+| 2026-12-11 02:30 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 과제 13 응시 화면 순수 함수 시험 먼저 | `tests/unit/attempt.test.ts`, `lib/attempt.ts` | — | RED(모듈 없음) → GREEN 8/8, 전체 50/50, tsc·lint 0 |
+| 2026-12-11 02:33 | `next typegen`(Bash) | 새 경로(my, leaderboard)의 `PageProps` 타입이 없어 tsc 오류 5개 → 라우트 타입 다시 만듦 | `.next/types` | tsc 0 | — |
+| 2026-12-11 02:43 | `next build`(Bash) | 과제 13 화면을 더한 뒤 빌드 확인 | — | 성공, 새 경로 attempt·my·leaderboard 생성 | — |
+| 2026-12-11 02:43 | Supabase MCP(`execute_sql`, 쓰기) | 사용자가 대시보드에서 만든 채점용 계정 5개(공고 4.2절)에 `qz_profiles` 행(표시 이름·역할)을 넣고 확인 | (대화 보고) | 5개 모두 이메일 확인됨, 출제자1·2 setter, 응시자1~3 player | — |
+| 2026-12-11 02:43 | 앱 안 브라우저(`preview_start` next-dev, `show_pane`) | 개발 서버를 켜고 브라우저 칸을 사용자 화면에 띄움(사용자가 응시자1로 로그인하도록) | — | 대회 목록에 시험용 대회2가 「진행 중」으로 보임 | — |
+| 2026-12-11 02:45 | 앱 안 브라우저(navigate·javascript_tool·click·screenshot) | 응시자1로 13-1~13-4 시험: 응시 시작, 한 화면 문항, 이탈 기록(visibilitychange+blur 이벤트를 JS로 보냄), 새로 고침 이어 풀기, 제출, 내 답안, 순위표, 11-4 | E25, E26 | 제출 뒤 result가 사라지는 오류 발견(E25), 나머지 통과 | 사용자에게 보고, 고치기 전 커밋 지시 기다림 |
 
 (위 9줄은 2026-12-11 기록 점검에서 대화 기록의 실제 호출 시각과 대조해 더함. 표의 줄은 적은 순서라 시각 순서와 다름)
 
