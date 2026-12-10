@@ -42,3 +42,10 @@ Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
 ## 고칠 방법(공식 문서의 첫 번째 방법)
 
 - `lib/supabase/server.ts`의 `createClient()` 맨 앞에서 `await io()`(`next/cache`)를 부름. 「이 뒤로는 요청마다 새로 계산함」을 Next.js에 알려, 미리 그리기 중에는 멈추고 요청 때 그림
+
+## 고친 뒤 확인
+
+- 고치기 전 커밋: bf95b9d(코드), 2dd4990(증거) `QUIZ_09_01`
+- `lib/supabase/server.ts`의 `createClient()` 맨 앞에 `await io()`를 넣음
+- 타입 검사, 린트, 빌드 통과
+- 사용자가 로그인한 창에서 `/onboarding`을 새로 고침 → 「1 Issue」가 사라지고 왼쪽 아래에 `N` 표시만 남음. 캡처 `img/E14-3-onboarding-fixed-no-issue.png`
