@@ -1,9 +1,11 @@
 // 작성: 2026-12-10 16:49 KST
-// 대회 화면: 이름, 시각, 상태(과제 10). 출제자 본인에게만 출제자 칸(과제 11). 응시자 칸과 순위표 링크는 과제 13에서 채움
+// 대회 화면: 이름, 시각, 상태(과제 10). 출제자 본인에게만 출제자 칸(과제 11). 응시자 칸과 순위표 링크(과제 13)
 // qz_contest_view는 외부인도 부를 수 있고, 자료·정답은 출제자 본인에게만 줌
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { contestStatus, formatKst } from '@/lib/kst';
 import { createClient } from '@/lib/supabase/server';
+import { PlayerPanel } from './PlayerPanel';
 import { SetterPanel, type SetterQuestion } from './SetterPanel';
 
 // 이 화면의 서버 액션(AI 초안) 최대 실행 시간(초). AI 시간 초과(45초)가 먼저 일어나 「실패」 글이 나가게 함
@@ -45,6 +47,12 @@ async function ContestArea({ params }: { params: PageProps<'/contests/[id]'>['pa
         <br />
         출제자: {c.setter_name ?? ''}
       </p>
+      <p>
+        <Link data-testid="leaderboard-link" href={`/contests/${id}/leaderboard`}>
+          순위표
+        </Link>
+      </p>
+      {!c.is_owner && <PlayerPanel contestId={id} />}
       {c.is_owner && (
         <SetterPanel contestId={id} started={status !== '시작 전'} sourceText={c.source_text ?? ''} questions={c.questions ?? []} />
       )}
