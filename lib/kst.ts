@@ -13,3 +13,20 @@ export function parseKstInput(value: string): string | null {
   const time = Date.parse(withOffset);
   return Number.isNaN(time) ? null : new Date(time).toISOString();
 }
+
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/** DB 시각(ISO 문자열) → 화면용 한국 시각 「YYYY-MM-DD HH:mm」. 서버 시간대 설정에 기대지 않음(과제 10) */
+export function formatKst(iso: string): string {
+  const kst = new Date(Date.parse(iso) + KST_OFFSET_MS).toISOString();
+  return `${kst.slice(0, 10)} ${kst.slice(11, 16)}`;
+}
+
+export type ContestStatus = '시작 전' | '진행 중' | '끝남';
+
+/** 대회 상태. 시작 시각부터 종료 시각 전까지 진행 중(DB의 응시 시작 규칙과 같은 경계) */
+export function contestStatus(startsAt: string, endsAt: string, nowMs: number): ContestStatus {
+  if (nowMs < Date.parse(startsAt)) return '시작 전';
+  if (nowMs < Date.parse(endsAt)) return '진행 중';
+  return '끝남';
+}
