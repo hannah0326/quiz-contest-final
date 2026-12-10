@@ -20,3 +20,11 @@
 ## 덧붙임: 같은 날 다시 재발(과제 12 검토 지적 고침 중)
 5. 고친 코드를 커밋하기 직전 중간 안내: 「Now I'll commit the fixed code and the records separately.」(앱 알림이 아닌 보통 차례에서도 샘). 클로드가 보낸 직후 스스로 찾음. 메모 다짐만으로는 막히지 않고 있음
 6. 과제 12 보고 명령을 부르기 직전 중간 안내: 「Now writing the task 12 report through the custom command.」 사용자가 아직 지적하기 전에 클로드가 보고 차례에서 스스로 찾음
+
+## 덧붙임: 과제 13에서 또 재발(2026-12-11 03:51 KST, 완료 보고 전 문서 점검 때 클로드가 스스로 찾음)
+7. 「Only the two intended differences. Applying the migration.」(마이그레이션 008 적용 직전)
+8. 「Now run DB test 08 RED (function missing) via db-test skill.」
+9. 「Prompt time is fine; scores and order are correct. Saving the evidence and committing the fix as its own commit.」(응시자3 확인 뒤)
+10. 「Still before start (03:47) — I can capture the "start before → 막힘" screen too.」
+11. 「Now the second tab (opened before submit) tries to submit.」
+- 모두 도구를 부르기 직전의 한 줄 안내. 사용자가 지적하기 전에 찾음. 다짐(메모)만으로는 계속 새고 있다는 증거로 남김
