@@ -1,0 +1,40 @@
+<!-- 작성: 2026-12-10 15:16 KST, 고침: 2026-12-10 15:4x KST(사용자 캡처 37장 정리) -->
+# 보고서 증거 목록
+
+보고서를 쓸 때 이 표에서 증거를 찾음. 「보고서 쓰임」은 공고 3.3절의 어느 부분에 쓸지 미리 붙인 표시임(최신 공고로 다시 확인할 것).
+
+- `raw/`: DB 응답, 시험 출력 같은 원문 텍스트(커밋함)
+- `img/`: 캡처 이미지(커밋하지 않음. 대화 화면에 개인 정보가 찍힐 수 있음)
+  - 파일 이름 `E<번호>-<순서>-<내용>.png`. `EMAIL`이 붙은 것은 이메일이 보이므로 보고서에 넣을 때 가림
+  - `img/inbox/`: 사용자가 새 캡처를 넣는 곳. 클로드가 이름을 붙여 옮김
+  - `img/_excluded/`: 보고서에 쓰지 않기로 한 캡처(지우지 않고 보관)
+
+## 증거
+
+| 번호 | 시점 | 무엇 | 파일 | 관련 커밋·태그 | 보고서 쓰임 |
+|---|---|---|---|---|---|
+| E01 | 12-09 | **클로드 오류**: 과제 8에서 외부인의 `qz_contest_view` 실행 권한을 회수함. 재현(anon `42501`) → 고치기 전 커밋 → 시험 추가 → 고침 | `E01-1-task8-fix-plan.png`, `E01-2-anon-42501.png`, `E01-3-commit-before-fix.png` (사용자 캡처 12-09 06:18~06:25) | 71a3e88 `QUIZ_08_01`(고치기 전), bf8e827 `QUIZ_08_02`(고침) | 클로드 오류 사례 |
+| E02 | 12-10 15:16 | **클로드 오류**: 응시 잠금 트리거가 관리자 경로의 점수 조작·INSERT·DELETE를 막지 않음. 일반 사용자는 `42501` | `raw/E02-attempts-lock-repro.md` | dbe56c7 `QUIZ_08_03`(고치기 전) | 클로드 오류 사례, 서브에이전트 활용 |
+| E03 | 12-10 15:05 | `security-reviewer` 첫 리뷰(보통 1, 낮음 5)와 받아들였는지 | `docs/review/security-review-01-migrations.md`, `docs/review/AGENT-LOG.md` | (다음 커밋) | 서브에이전트 활용, 리뷰 반영 |
+| E04 | 12-10 14:56 | TEST-PLAN을 작업 목록에서 빠뜨려 사용자가 지적함 → 작성 | `E04-testplan-written-ask-commit.png` | dbe56c7 | 사람의 검토(보조 사례) |
+| E05 | 12-08 03시 | 과제 0 바깥 준비: 새 Supabase 프로젝트(Data API 자동 노출·RLS 자동 켜기 끔), 프로젝트 정상, 깃허브 OAuth 앱, Supabase MCP 연결 승인, 0-5 확인(빈 테이블) | `E05-1`~`E05-5` (`E05-4`는 이메일 가림) | 019b14b | 개발 환경 준비 |
+| E06 | 12-08 03:56~04:00 | **클로드 오류**: 「Allow new users to sign up」을 끄면 이메일 가입만 막힌다고 잘못 설계함. 끄면 깃허브 첫 로그인도 막힘. Context7 공식 문서로 확인 | `E06-1` 클로드의 인정, `E06-2` DESIGN 6절(고치기 전), `E06-3` PLAN 0-2(고치기 전), `E06-4` 공식 문서 | ea1b34b(고치기 전), da70057(고침) | 클로드 오류 사례 |
+| E07 | 12-09 04:23 | 과제 1: 로컬 화면에서 공고 2.6.11항 표지 점검 코드 실행(`build-sha`, `submitter` 2개, 오타 0개) | `E07-testid-check-console-local.png` | 9f0728f | 표지 점검 |
+| E08 | 12-09 04:34~04:36 | 과제 3 DB: MCP로 `001_tables` 적용, pgTAP 01 통과, 접근 설정(RLS·권한) 확인 | `E08-1-apply-001-tables.png`, `E08-2-pgtap-01-ok.png`, `E08-3-rls-grants-check.png` | ffb09ea | TDD, DB 시험 |
+| E09 | 12-09 04:40~04:43 | 과제 3 보안 점검기 경고(`rls_auto_enable` 실행 권한) → 시험 37·38 RED → `001b` → 39개 GREEN, 경고 0 | `E09-1-red-green-001b.png`, `E09-2-001b-migration.png` | ffb09ea | TDD, 클로드가 찾은 보안 문제 |
+| E10 | 12-09 05:05~05:29 | **클로드 오류**: DESIGN 87·88줄과 PLAN이 자료 저장 방식에서 서로 다름(문서 작성 실수) → 승인 뒤 자료를 바꿀 수 있는 허점 재현 → 사용자 결정(승인 문항 있으면 막기) → 시험 28개 RED → `004` 적용 승인 | `E10-1-task5-loophole-user-decision.png`, `E10-2-claude-admits-doc-mismatch.png`, `E10-3-repro-source-change.png`, `E10-4-red-then-004-approval.png` | ea1b34b, 91aae13(고치기 전), e35ae97(문서), 4e890b9(고침) | 클로드 오류 사례, 사람의 결정 |
+| E11 | 12-10 14:35~14:42 | 에이전트: 원본 `Study_05_02/.claude/agents` 5개(11-12 작성) 확인 → 복사·보완 결정 | `E11-1-original-agents-explorer.png`, `E11-2-copy-and-supplement-decision.png` | d7eb499 | 서브에이전트 준비 |
+
+## 보고서에 쓰지 않기로 한 캡처(`img/_excluded/`)
+
+| 파일 | 까닭 |
+|---|---|
+| batch1-1 | ChatGPT 메뉴. 과제와 무관 |
+| batch1-2, 3, 4 | 예전 Supabase 프로젝트 목록·일시 정지 화면. 이 과제 프로젝트가 아님 |
+| batch1-5 | 새 프로젝트 화면 위쪽(이름·비밀번호 칸). 아래쪽 설정 화면(E05-1)으로 충분 |
+| batch1-8 | E06-1과 같은 답(아래 깃허브 안내만 더 보임) |
+| batch1-9 | 빈 이미지 |
+| batch1-11 | E06-2를 자른 것. 날짜가 보이는 E06-2를 씀 |
+| batch1-16 | 깃허브 Client secrets 칸. 내용 없음 |
+| batch1-20-chatgpt-HOLD | ChatGPT와 역할을 나눈 대화. **보류**: 보고서의 AI 활용 방식에 쓸 수 있으나 왼쪽 목록에 개인 대화 제목이 보여 자르고 써야 함 |
+| batch2-6, batch2-15 | 6은 E09-1을 펼친 같은 장면, 15는 DB 시험 실행 중 화면(결과 없음) |
