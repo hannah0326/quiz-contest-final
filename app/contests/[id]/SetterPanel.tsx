@@ -12,6 +12,7 @@ import {
   deleteQuestion,
   saveQuestion,
   saveSource,
+  aiDraft,
   unapproveQuestion,
   type QuestionInput,
   type QuestionResult,
@@ -100,7 +101,7 @@ export function SetterPanel(props: {
               data-testid="ai-draft"
               type="button"
               disabled={pending}
-              onClick={() => setResult('실패: AI 초안은 아직 연결하지 않음. 아래 문항 칸에 손으로 넣어 주세요')}
+              onClick={() => run(() => aiDraft(contestId, source))}
             >
               AI 초안 만들기
             </button>
