@@ -312,6 +312,7 @@
 **인터페이스:**
 - 만듦: `parseDraft(raw: string): DraftQuestion[]`, `DraftQuestion = { body: string; choices: [string, string, string, string]; correct: 1|2|3|4; criterion: string; evidence: string; evidence_source: string }`. 형식이 틀리면 예외
 - 라우트 `POST /api/ai-draft` 본문 `{ contestId }` → `{ result: '제출: 초안 N개' } | { result: '실패: 까닭' }`. 서버에서 자료를 `qz_contest_view`로 읽고 OpenRouter를 부른 뒤 초안마다 `qz_save_question(..., 'ai')`
+- **바꿈(2026-12-11 구현 때 결정)**: 라우트 대신 다른 출제자 기능과 같은 서버 액션 `aiDraft(contestId, sourceText)`(`app/actions/questions.ts`). 단추를 누르면 자료 칸 글을 먼저 `qz_save_source`로 저장(공고 「source-text의 자료로 초안을 만듦」, 내 대회·시작 전 확인을 DB가 함)한 뒤 OpenRouter를 부름. 성공 글은 다른 출제자 결과와 같이 「저장: AI 초안 N개를 만듦」. `origin='ai'`는 내보내지 않는 함수에서 서버가 정함(보안 리뷰 2 지적 5번)
 
 - [ ] **12-1.** 시험 작성: 올바른 JSON → 배열. 선택지 3개, `correct = 5`, JSON 아님, 코드 블록(```json)으로 감싼 JSON → 앞 셋은 예외, 마지막은 성공
 - [ ] **12-2.** 실패 확인 → 구현 → 통과

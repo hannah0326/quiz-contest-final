@@ -40,8 +40,13 @@
 | 2026-12-10 17:27 | `task-report`(커스텀 명령어, Skill 도구로 부름. 인자 11) | 과제 11 5항목 보고. 체크 항목마다 실제 확인 여부를 가려 쓰게 함 | (대화 보고) | 11-1~11-3과 11-4의 응시자 부분은 미확인으로 씀 | 형식 그대로 따름 |
 | 2026-12-11 00:31 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 보안 리뷰 2 지적 1·2번 고침을 시험 먼저 | `tests/unit/login-safety.test.ts`, `lib/site-url.ts`, `lib/login-error.ts` | — | 6개 RED(모듈 없음) → GREEN, 전체 20/20 |
 | 2026-12-11 00:35 | security-reviewer(서브에이전트) | 1·2번 고침을 고친 대화와 분리해 재검토 | `docs/review/security-review-03-fix-check.md` | 1·2번 해결. 새 문제 보통 1(미리보기·맞춤 도메인 로그인 깨짐), 낮음 2, 시험 빈틈 | 사용자 결정 전 |
+| 2026-12-11 00:44 | `evidence`(프로젝트 스킬, Skill 도구로 부름) | 보안 리뷰 3 A·B·C 고치기 전 재현 출력 저장과 클로드 창 캡처 | `docs/evidence/raw/E19-review3-login-url.md`, `img/20261211-0044_E19-1-…png` | 캡처에 터미널이 찍히지 않음(창 캡처 한계), 대신 명령 출력 원문을 주 증거로 씀. 캡처에서 영어 중간 안내를 발견 | 스킬 순서대로 원문 먼저 |
+| 2026-12-11 00:54 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 과제 12 AI 초안: parseDraft·requestDrafts 시험 먼저 | `tests/unit/draft.test.ts`, `lib/ai/draft.ts` | — | RED(모듈 없음) → GREEN 10/10, 전체 34/34 |
+| 2026-12-11 00:55 | security-reviewer(서브에이전트) | 과제 12 AI 초안 변경(커밋 전) 보안 검토: 키 유출, origin, 남의 대회, 비용 | `docs/review/security-review-04-ai-draft.md` | 치명·높음 없음. 보통 2(DB 함수로 origin='ai' 직접 가능, AI 비용 한도 없음), 낮음 2(server-only 없음, 개수·길이 상한) | 사용자 결정 기다림 |
+| 2026-12-11 00:55 | ai-integration-specialist(서브에이전트, 처음 씀) | 과제 12 OpenRouter 요청 형식·모델·실패 처리·프롬프트 검토 | `docs/review/ai-review-01-draft.md` | require_parameters·max_tokens 빠짐, 시간 초과가 Vercel 제한보다 길 수 있음, 저장 막힘 때 안내 빠짐, 근거 복사 지시 보강 | 사용자 결정 기다림 |
+
 ## 아직 쓰지 않은 것(2026-12-10 17:10 기준)
 
 - 커스텀 명령어 `/task-report`: 과제 9·10 보고는 본 대화가 직접 씀. 과제 11(2026-12-10 17:27)부터 사용
-- 서브에이전트 product-manager, backend-developer, frontend-developer, ai-integration-specialist, qa-engineer: 아직 맡긴 일이 없음
+- 서브에이전트 product-manager, backend-developer, frontend-developer, qa-engineer: 아직 맡긴 일이 없음(ai-integration-specialist는 2026-12-11 과제 12에서 처음 씀)
 
