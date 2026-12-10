@@ -1,11 +1,20 @@
 // 작성: 2026-12-10 16:49 KST
-// 대회 화면(과제 10은 이름, 시각, 상태만). 출제자 칸과 응시자 칸, 순위표 링크는 과제 11·13에서 채움
+// 대회 화면: 이름, 시각, 상태(과제 10). 출제자 본인에게만 출제자 칸(과제 11). 응시자 칸과 순위표 링크는 과제 13에서 채움
 // qz_contest_view는 외부인도 부를 수 있고, 자료·정답은 출제자 본인에게만 줌
 import { Suspense } from 'react';
 import { contestStatus, formatKst } from '@/lib/kst';
 import { createClient } from '@/lib/supabase/server';
+import { SetterPanel, type SetterQuestion } from './SetterPanel';
 
-type ContestView = { title: string; starts_at: string; ends_at: string; setter_name: string | null };
+type ContestView = {
+  title: string;
+  starts_at: string;
+  ends_at: string;
+  setter_name: string | null;
+  is_owner: boolean;
+  source_text?: string | null;
+  questions?: SetterQuestion[];
+};
 
 async function ContestArea({ params }: { params: PageProps<'/contests/[id]'>['params'] }) {
   const { id } = await params;
@@ -19,11 +28,12 @@ async function ContestArea({ params }: { params: PageProps<'/contests/[id]'>['pa
   // createClient의 io() 뒤라 요청마다 계산함. Next.js 문서(blocking-prerender-current-time.md)대로 이 줄만 규칙을 끔
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
+  const status = contestStatus(c.starts_at, c.ends_at, now);
   return (
     <>
       <h1>{c.title}</h1>
       <p>
-        상태: {contestStatus(c.starts_at, c.ends_at, now)}
+        상태: {status}
         <br />
         시작: {formatKst(c.starts_at)}(한국 시각)
         <br />
@@ -31,6 +41,9 @@ async function ContestArea({ params }: { params: PageProps<'/contests/[id]'>['pa
         <br />
         출제자: {c.setter_name ?? ''}
       </p>
+      {c.is_owner && (
+        <SetterPanel contestId={id} started={status !== '시작 전'} sourceText={c.source_text ?? ''} questions={c.questions ?? []} />
+      )}
     </>
   );
 }
