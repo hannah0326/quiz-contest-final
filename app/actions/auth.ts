@@ -1,11 +1,13 @@
 // 작성: 2026-12-10 15:55 KST
 // 로그인, 깃허브 로그인, 로그아웃, 역할 선택 서버 액션
 // 서버 액션은 proxy를 거치지 않을 수도 있으므로 판단은 DB 함수(qz_choose_role)와 Supabase 인증에 맡김
+// 고침 2026-12-11 KST: 돌아올 주소를 요청 헤더 대신 siteUrl()로, 실패 안내를 코드값으로(보안 리뷰 2 지적 1·2번)
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { siteUrl } from '@/lib/site-url';
+import type { LoginErrorCode } from '@/lib/login-error';
 
 // 화면의 result 표지에 보여 줄 글. 공고 표지 규칙대로 「막힘」·「실패」로 시작함
 export type ActionResult = { result: string } | null;
@@ -22,23 +24,14 @@ export async function signInWithPassword(_prev: ActionResult, form: FormData): P
   redirect('/');
 }
 
-// 돌아올 주소 = 요청한 사이트 주소 + /auth/callback (로컬, 배포 주소 모두 같은 코드로 동작)
-async function siteOrigin(): Promise<string> {
-  const h = await headers();
-  const origin = h.get('origin');
-  if (origin) return origin;
-  const host = h.get('x-forwarded-host') ?? h.get('host');
-  const proto = h.get('x-forwarded-proto') ?? 'https';
-  return `${proto}://${host}`;
-}
-
 export async function signInWithGithub(): Promise<void> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'github',
-    options: { redirectTo: `${await siteOrigin()}/auth/callback` },
+    options: { redirectTo: `${siteUrl()}/auth/callback` },
   });
-  if (error || !data.url) redirect('/login?result=' + encodeURIComponent('실패: 깃허브 로그인을 시작하지 못함'));
+  const code: LoginErrorCode = 'github-start';
+  if (error || !data.url) redirect(`/login?error=${code}`);
 
   // PKCE 확인 값은 createClient의 setAll이 쿠키로 남김
   redirect(data.url);
