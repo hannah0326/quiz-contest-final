@@ -26,3 +26,6 @@ next-env.d.ts
 /coverage
 *.pem
 .DS_Store
+
+# 보고서 증거 캡처 이미지(대화 화면에 개인 정보가 찍힐 수 있어 올리지 않음. 목록은 docs/evidence/INDEX.md)
+docs/evidence/img/
