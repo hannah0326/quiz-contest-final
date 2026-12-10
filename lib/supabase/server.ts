@@ -3,9 +3,14 @@
 // 공개(publishable) 키만 씀. 권한 판단은 DB의 RLS와 함수가 함
 import 'server-only';
 import { createServerClient } from '@supabase/ssr';
+import { io } from 'next/cache';
 import { cookies } from 'next/headers';
 
 export async function createClient() {
+  // Supabase는 로그인 세션의 만료를 Date.now()로 확인함. partialPrefetching에서는 cookies()가
+  // 미리 그리기 중에도 값을 돌려주므로, 그 뒤의 시각 읽기를 요청 때로 미루게 io()를 먼저 부름
+  // (Next.js 공식 문서 io.md 「Synchronous IO after request data」, 2026-12-10 고침, 증거 E14)
+  await io();
   const cookieStore = await cookies();
 
   return createServerClient(
