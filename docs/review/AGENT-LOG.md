@@ -42,8 +42,11 @@
 | 2026-12-11 00:35 | security-reviewer(서브에이전트) | 1·2번 고침을 고친 대화와 분리해 재검토 | `docs/review/security-review-03-fix-check.md` | 1·2번 해결. 새 문제 보통 1(미리보기·맞춤 도메인 로그인 깨짐), 낮음 2, 시험 빈틈 | 사용자 결정 전 |
 | 2026-12-11 00:44 | `evidence`(프로젝트 스킬, Skill 도구로 부름) | 보안 리뷰 3 A·B·C 고치기 전 재현 출력 저장과 클로드 창 캡처 | `docs/evidence/raw/E19-review3-login-url.md`, `img/20261211-0044_E19-1-…png` | 캡처에 터미널이 찍히지 않음(창 캡처 한계), 대신 명령 출력 원문을 주 증거로 씀. 캡처에서 영어 중간 안내를 발견 | 스킬 순서대로 원문 먼저 |
 | 2026-12-11 00:54 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 과제 12 AI 초안: parseDraft·requestDrafts 시험 먼저 | `tests/unit/draft.test.ts`, `lib/ai/draft.ts` | — | RED(모듈 없음) → GREEN 10/10, 전체 34/34 |
-| 2026-12-11 00:55 | security-reviewer(서브에이전트) | 과제 12 AI 초안 변경(커밋 전) 보안 검토: 키 유출, origin, 남의 대회, 비용 | `docs/review/security-review-04-ai-draft.md` | 치명·높음 없음. 보통 2(DB 함수로 origin='ai' 직접 가능, AI 비용 한도 없음), 낮음 2(server-only 없음, 개수·길이 상한) | 사용자 결정 기다림 |
-| 2026-12-11 00:55 | ai-integration-specialist(서브에이전트, 처음 씀) | 과제 12 OpenRouter 요청 형식·모델·실패 처리·프롬프트 검토 | `docs/review/ai-review-01-draft.md` | require_parameters·max_tokens 빠짐, 시간 초과가 Vercel 제한보다 길 수 있음, 저장 막힘 때 안내 빠짐, 근거 복사 지시 보강 | 사용자 결정 기다림 |
+| 2026-12-11 00:55 | security-reviewer(서브에이전트) | 과제 12 AI 초안 변경(커밋 전) 보안 검토: 키 유출, origin, 남의 대회, 비용 | `docs/review/security-review-04-ai-draft.md` | 치명·높음 없음. 보통 2(DB 함수로 origin='ai' 직접 가능, AI 비용 한도 없음), 낮음 2(server-only 없음, 개수·길이 상한) | 사용자 결정 2026-12-11: 일부 받아들임, 처리는 문서 끝 「처리」(E21) |
+| 2026-12-11 00:55 | ai-integration-specialist(서브에이전트, 처음 씀) | 과제 12 OpenRouter 요청 형식·모델·실패 처리·프롬프트 검토 | `docs/review/ai-review-01-draft.md` | require_parameters·max_tokens 빠짐, 시간 초과가 Vercel 제한보다 길 수 있음, 저장 막힘 때 안내 빠짐, 근거 복사 지시 보강 | 사용자 결정 2026-12-11: 일부 받아들임, 처리는 문서 끝 「처리」(E21) |
+| 2026-12-11 01:07 | `superpowers:test-driven-development`(이 차례 앞에서 부른 스킬을 이어 따름, 새로 부르지 않음) | 검토 지적 고침을 시험 먼저 | `tests/unit/draft.test.ts` | — | RED 7개(1개는 이미 되던 동작) → GREEN 18/18, 전체 42/42 |
+| 2026-12-11 01:07 | Context7(MCP, `/vercel/next.js` v16) | 서버 액션 실행 시간을 페이지 `maxDuration`으로 정하는 법 확인 | (E21) | 「서버 액션은 페이지의 maxDuration을 따름」 | 그대로 적용, 빌드로 확인 |
+| 2026-12-11 01:07 | 사용자 터미널 탭(run_in_terminal) | 고치기 전·후 같은 재현 스크립트를 `git log -1`과 함께 실행 | `raw/E21-evidence-ai-draft.mjs` | 고친 뒤 첫 실행은 server-only를 맨 node가 못 찾아 멈춤 → 스크립트에 Next와 같은 연결을 넣음 | 출력 원문을 E21에 |
 
 ## 아직 쓰지 않은 것(2026-12-10 17:10 기준)
 
