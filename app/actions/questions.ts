@@ -1,12 +1,13 @@
 // 작성: 2026-12-10 17:01 KST
 // 출제자의 자료 저장, 문항 저장·승인·승인 취소·삭제 서버 액션
 // 규칙(내 대회인지, 시작 전인지, 승인 조건 4가지)은 모두 DB 함수가 「막힘: ...」으로 판단함
-// 고침 2026-12-11 KST(과제 12, 보안 리뷰 2 지적 5번): 문항의 origin('manual'/'ai')은 브라우저가 고를 수 없고 서버가 정함
+// 고침 2026-12-11 KST(과제 12, 보안 리뷰 2 지적 5번): 서버 액션으로는 문항의 origin('manual'/'ai')을 브라우저가 고를 수 없음
+//   단 DB 함수 qz_save_question을 직접 부르면 출제자가 자기 대회에 origin을 고를 수 있음(본인 데이터라 경계 아님, 보안 리뷰 4 1번, 받아들이지 않음)
 'use server';
 
 import { refresh } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { requestDrafts } from '@/lib/ai/draft';
+import { aiFailMessage, requestDrafts } from '@/lib/ai/draft';
 
 // 모델 이름은 서버 환경 변수로 바꿀 수 있음(키는 OPENROUTER_API_KEY, 서버에서만 읽음)
 const DEFAULT_MODEL = 'openai/gpt-4o-mini';
@@ -37,7 +38,7 @@ export type QuestionInput = {
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-// 내보내지 않는 함수라 브라우저가 부를 수 없음. origin은 이 파일 안에서만 정함
+// 내보내지 않는 함수라 서버 액션이 아님. 서버 액션에서는 origin을 이 파일 안에서만 정함
 async function insertQuestion(supabase: Supabase, contestId: string, q: QuestionInput, origin: 'manual' | 'ai') {
   return supabase.rpc('qz_save_question', {
     p_contest_id: contestId,
@@ -59,8 +60,6 @@ export async function saveQuestion(contestId: string, q: QuestionInput): Promise
   return { ok: true, result: '저장: 문항을 초안으로 저장함. 아래 초안 카드에서 승인함' };
 }
 
-const MANUAL_HINT = '아래 「문항 넣기」 칸에 손으로 넣어 주세요';
-
 // ai-draft 단추: 자료 칸의 글을 먼저 저장하고(내 대회·시작 전 확인은 DB 함수), 그 자료로 AI 초안을 만들어 초안으로 저장함
 export async function aiDraft(contestId: string, sourceText: string): Promise<QuestionResult> {
   const supabase = await createClient();
@@ -75,8 +74,7 @@ export async function aiDraft(contestId: string, sourceText: string): Promise<Qu
     });
   } catch (e) {
     refresh();
-    const why = e instanceof Error ? e.message : 'AI 초안을 만들지 못함';
-    return { ok: false, result: `실패: ${why}. ${MANUAL_HINT}` };
+    return { ok: false, result: aiFailMessage(e instanceof Error ? e.message : 'AI 초안을 만들지 못함') };
   }
 
   let count = 0;
@@ -92,7 +90,7 @@ export async function aiDraft(contestId: string, sourceText: string): Promise<Qu
     const { error } = await insertQuestion(supabase, contestId, q, 'ai');
     if (error) {
       refresh();
-      return blocked(error.message, `AI 초안을 저장하지 못함(${count}개 저장됨). ${MANUAL_HINT}`);
+      return { ok: false, result: aiFailMessage(`AI 초안을 저장하지 못함, ${error.message}`, count) };
     }
     count++;
   }

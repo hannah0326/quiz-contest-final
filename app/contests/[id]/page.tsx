@@ -6,6 +6,10 @@ import { contestStatus, formatKst } from '@/lib/kst';
 import { createClient } from '@/lib/supabase/server';
 import { SetterPanel, type SetterQuestion } from './SetterPanel';
 
+// 이 화면의 서버 액션(AI 초안) 최대 실행 시간(초). AI 시간 초과(45초)가 먼저 일어나 「실패」 글이 나가게 함
+// 고침 2026-12-11 KST(AI 연동 검토 1, E21)
+export const maxDuration = 60;
+
 type ContestView = {
   title: string;
   starts_at: string;

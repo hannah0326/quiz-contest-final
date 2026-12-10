@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./', import.meta.url)),
+      // 서버 전용 표시는 시험에서 빈 모듈로(2026-12-11, 과제 12)
+      'server-only': fileURLToPath(new URL('./tests/server-only-stub.ts', import.meta.url)),
+    },
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],

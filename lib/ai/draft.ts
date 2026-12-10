@@ -2,6 +2,9 @@
 // AI 문항 초안(공고 2.5절): OpenRouter 호출과 응답 검사
 // 키는 부르는 쪽(서버 액션)이 서버 환경 변수에서 읽어 넘김. 이 파일은 키를 읽지 않음
 // 모델 응답은 믿지 않고 형식을 검사함. 승인 조건 4가지는 승인할 때 DB 함수가 다시 확인함
+// 고침 2026-12-11 KST(AI 연동 검토 1, 보안 리뷰 4, E21): server-only, 시간 초과 45초, require_parameters·max_tokens,
+//   근거 복사 지시 보강, 실패 글에 손 입력 안내, 자료 2만 자·초안 5개 상한(공고에 정한 값이 없어 비용을 막으려고 정함)
+import 'server-only';
 
 export type DraftQuestion = {
   body: string;
@@ -13,7 +16,19 @@ export type DraftQuestion = {
 };
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const TIMEOUT_MS = 60_000;
+// 배포 함수 제한(페이지 maxDuration = 60)보다 짧게 해 플랫폼보다 먼저 「실패」 글을 냄
+export const AI_TIMEOUT_MS = 45_000;
+export const MAX_SOURCE_CHARS = 20_000;
+const MAX_DRAFTS = 5;
+const MAX_TOKENS = 2000;
+
+const MANUAL_HINT = '아래 「문항 넣기」 칸에 손으로 넣어 주세요';
+
+// AI 초안 단추의 실패 글. DB가 「막힘」을 줘도 AI 단계의 실패이므로 「실패」로 시작하고 손 입력 칸을 안내함
+export function aiFailMessage(reason: string, saved?: number): string {
+  const done = saved === undefined ? '' : `(${saved}개 저장됨)`;
+  return `실패: ${reason}${done}. ${MANUAL_HINT}`;
+}
 
 function isText(v: unknown): v is string {
   return typeof v === 'string';
@@ -54,16 +69,17 @@ export function parseDraft(raw: string): DraftQuestion[] {
   }
   const list = Array.isArray(data) ? data : (data as { questions?: unknown })?.questions;
   if (!Array.isArray(list) || list.length === 0) throw new Error('AI 응답에 문항이 없음');
-  return list.map(checkOne);
+  return list.slice(0, MAX_DRAFTS).map(checkOne);
 }
 
 const SYSTEM = [
-  '너는 퀴즈 출제를 돕는다. 사용자가 준 자료만 보고 4지선다 문항 3개를 한국어로 만든다.',
+  '너는 퀴즈 출제를 돕는다. 사용자가 준 자료만 보고 4지선다 문항을 최대 3개 한국어로 만든다. 근거로 그대로 복사할 문장이 없으면 더 적게 만든다.',
   '규칙:',
-  '1. evidence에는 자료의 문장을 한 글자도 바꾸지 말고 그대로 복사해 넣는다(요약·번역 금지).',
-  '2. 본문이나 선택지에 「가장」「최초」「최고」「제일」「최대」「최소」가 들어가면 criterion에 무엇으로 잰 것인지와 언제 기준인지를 적는다. 아니면 빈 글.',
-  '3. evidence_source에는 자료를 어디서 가져왔는지(자료에 적힌 출처, 없으면 「출제자 제공 자료」)를 적는다.',
-  '4. 선택지 4개는 서로 다르게 하고, correct는 정답 선택지 번호(1~4)다.',
+  '1. evidence에는 자료에 있는 문장 하나를 글자 하나, 문장부호 하나 바꾸지 말고 자료에서 그대로 복사해 넣는다. 요약·번역·말줄임·두 문장 잇기·표현 바꾸기를 하지 않는다. 내보내기 전에 evidence가 자료에 그대로 있는지 다시 확인한다.',
+  '2. 정답은 그 evidence 문장만으로 확인되어야 한다.',
+  '3. 본문이나 선택지에 「가장」「최초」「최고」「제일」「최대」「최소」라는 글자가 들어 있으면(낱말의 일부여도 해당) criterion에 무엇으로 잰 것인지와 언제 기준인지를 적는다. 해당하지 않으면 빈 글.',
+  '4. evidence_source에는 자료를 어디서 가져왔는지(자료에 적힌 출처, 없으면 「출제자 제공 자료」)를 적는다.',
+  '5. 선택지 4개는 비어 있지 않고 서로 다르게 하고, correct는 정답 선택지 번호(1~4)다.',
   '자료 밖의 지식으로 문항을 만들지 않는다.',
 ].join('\n');
 
@@ -97,6 +113,7 @@ export type DraftOptions = { apiKey: string | undefined; model: string; fetchFn?
 export async function requestDrafts(source: string, opts: DraftOptions): Promise<DraftQuestion[]> {
   if (!opts.apiKey) throw new Error('AI 키가 설정되지 않음');
   if (!source.trim()) throw new Error('자료가 비어 있음');
+  if (source.length > MAX_SOURCE_CHARS) throw new Error('AI 초안은 자료 2만 자까지만 만듦');
   const fetchFn = opts.fetchFn ?? fetch;
   let res: Response;
   try {
@@ -111,8 +128,11 @@ export async function requestDrafts(source: string, opts: DraftOptions): Promise
         ],
         response_format: { type: 'json_schema', json_schema: { name: 'quiz_drafts', strict: true, schema: SCHEMA } },
         temperature: 0.3,
+        max_tokens: MAX_TOKENS,
+        // response_format을 지원하지 않는 제공자로 보내지 않음(지원 모델이 없으면 HTTP 오류로 분명히 실패)
+        provider: { require_parameters: true },
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
   } catch (e) {
     const timeout = e instanceof Error && e.name === 'TimeoutError';
