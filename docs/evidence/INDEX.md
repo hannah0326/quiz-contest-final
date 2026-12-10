@@ -28,6 +28,7 @@
 | E13 | 12-10 15:55 | 과제 9: 표지 점검(`/`, `/login`), 시험용 계정 로그인과 역할 저장(사용자), 로그인 실패 안내, 깃허브 로그인 뒤 역할 선택 화면으로 복귀(사용자), 브라우저 번들 비밀 키 검사 0건 | `raw/E13-task9-login.md`, `E13-1-github-auth-screen.jpg`, `E13-2-role-saved-home.png`, `E13-3-github-login-onboarding.png` | `QUIZ_09_02` | 표지 점검, 보안 확인 |
 | E14 | 12-10 16:16 | **사용자가 찾은 오류(클로드 오류)**: 로그인 뒤 `/onboarding`에서 Next.js 「Date.now() while prerendering」. 클로드는 로그인 전 상태만 확인해 놓침. 까닭: Partial Prefetching + Supabase `getClaims()`의 만료 확인 | `raw/E14-onboarding-date-now.md`, `E14-1-nextjs-date-now-issue.png`, `E14-2-onboarding-after-login.png`, `E14-3-onboarding-fixed-no-issue.png` | bf95b9d·2dd4990 `QUIZ_09_01`(고치기 전), a637b05 `QUIZ_09_02`(고침) | 클로드 오류 사례, 사람의 검토 |
 | E15 | 12-10 16:42 | **클로드가 규칙을 어김(사용자가 지적)**: CLAUDE.md의 한국어 규칙을 두고 과제 9 마무리 답과 중간 안내를 영어로 씀. 규칙은 이미 있었고, 기억에 「새기 쉬운 곳」 메모만 더함(막는 장치는 아님). **이어서** 이 메모를 「고친 것」이라고 부풀려 보고했다가 사용자가 따져 물어 바로잡음 | `raw/E15-claude-english-reply.md`, `E15-1-claude-english-reply.png`, `E15-2-claude-overstated-fix.png` | `QUIZ_09_02` | 클로드 오류 사례, 사람의 검토 |
+| E16 | 12-10 16:56 | 과제 10: 한국 시각 표시 TDD(6개 RED→14/14), 대회 목록·대회 열기(사용자), DB 저장값 UTC 확인, 5분 길이 막힘. 사용자가 찾은 불편: 막히면 입력이 지워짐(나중에 고침) | `raw/E16-task10-contests.md`, `E16-1-contest-blocked-input-cleared.png`, `E16-2-contest-list-kst.png`, `E16-3-contest-length-blocked.png` | `QUIZ_10_01` | TDD, 사람의 검토 |
 
 ## 보고서에 쓰지 않기로 한 캡처(`img/_excluded/`)
 
