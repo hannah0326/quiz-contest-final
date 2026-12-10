@@ -29,3 +29,10 @@ export function submitResultText(status: '제출' | '지각', score: number): st
     ? '지각: 제한 시간(5분)이 지나 지각 제출로 기록됨(0점, 순위표에 나오지 않음)'
     : `제출: 답안을 냈음. 내 점수 ${score}점`;
 }
+
+// 이미 낸 응시의 응시 화면에 보이는 result. 쿠키 갱신 등으로 화면이 다시 그려져도 「제출」·「지각」이 남게 함(E25 고침, 2026-12-11 KST)
+export function submittedNotice(isLate: boolean): string {
+  return isLate
+    ? '지각: 이 응시는 제한 시간(5분) 뒤에 내서 지각으로 기록됨(0점)'
+    : '제출: 이 응시는 답안을 냈음';
+}

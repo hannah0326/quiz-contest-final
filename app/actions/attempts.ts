@@ -3,7 +3,6 @@
 // 규칙(응시자만, 대회 시간, 문항 5~20개, 한 번만, 제한 시간·지각, 점수 계산)은 모두 DB 함수가 판단함(과제 7)
 'use server';
 
-import { refresh } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { submitResultText } from '@/lib/attempt';
 
@@ -26,7 +25,7 @@ export async function submitAttempt(attemptId: string, answers: Record<string, n
   const { data, error } = await supabase.rpc('qz_submit_attempt', { p_attempt_id: attemptId, p_answers: answers });
   if (error) return blocked(error.message, '답안을 내지 못함');
   const r = data as { status: '제출' | '지각'; score: number };
-  refresh();
+  // refresh()를 부르지 않음: 부르면 응시 화면이 다시 그려져 result를 가진 칸이 사라짐(E25, 고침 2026-12-11 KST)
   return { ok: true, result: submitResultText(r.status, r.score) };
 }
 

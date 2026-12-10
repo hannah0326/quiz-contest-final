@@ -4,10 +4,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { submittedNotice } from '@/lib/attempt';
 import { createClient, getMe } from '@/lib/supabase/server';
 import { AttemptForm, type AttemptQuestion } from './AttemptForm';
 
-type MyAttempt = { attempt_id: string; submitted_at: string | null };
+type MyAttempt = { attempt_id: string; submitted_at: string | null; is_late: boolean };
 type AttemptView = { attempt_id: string; deadline: string; leave_count: number; questions: AttemptQuestion[] };
 
 async function AttemptArea({ params }: { params: PageProps<'/contests/[id]/attempt'>['params'] }) {
@@ -24,12 +25,17 @@ async function AttemptArea({ params }: { params: PageProps<'/contests/[id]/attem
   }
   if (mine.submitted_at) {
     return (
-      <p>
-        이미 제출한 응시임.{' '}
-        <Link data-testid="my-answers-link" href={`/contests/${id}/my`}>
-          내 답안 보기
-        </Link>
-      </p>
+      <>
+        {/* 제출 직후 화면이 다시 그려져도 result가 「제출」·「지각」으로 남게 함(E25 고침) */}
+        <p data-testid="result" role="status">
+          {submittedNotice(mine.is_late)}
+        </p>
+        <p>
+          <Link data-testid="my-answers-link" href={`/contests/${id}/my`}>
+            내 답안 보기
+          </Link>
+        </p>
+      </>
     );
   }
 
