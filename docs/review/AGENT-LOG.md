@@ -41,17 +41,27 @@
 | 2026-12-11 00:31 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 보안 리뷰 2 지적 1·2번 고침을 시험 먼저 | `tests/unit/login-safety.test.ts`, `lib/site-url.ts`, `lib/login-error.ts` | — | 6개 RED(모듈 없음) → GREEN, 전체 20/20 |
 | 2026-12-11 00:35 | security-reviewer(서브에이전트) | 1·2번 고침을 고친 대화와 분리해 재검토 | `docs/review/security-review-03-fix-check.md` | 1·2번 해결. 새 문제 보통 1(미리보기·맞춤 도메인 로그인 깨짐), 낮음 2, 시험 빈틈 | 사용자 결정 전 |
 | 2026-12-11 00:44 | `evidence`(프로젝트 스킬, Skill 도구로 부름) | 보안 리뷰 3 A·B·C 고치기 전 재현 출력 저장과 클로드 창 캡처 | `docs/evidence/raw/E19-review3-login-url.md`, `img/20261211-0044_E19-1-…png` | 캡처에 터미널이 찍히지 않음(창 캡처 한계), 대신 명령 출력 원문을 주 증거로 씀. 캡처에서 영어 중간 안내를 발견 | 스킬 순서대로 원문 먼저 |
-| 2026-12-11 00:54 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 과제 12 AI 초안: parseDraft·requestDrafts 시험 먼저 | `tests/unit/draft.test.ts`, `lib/ai/draft.ts` | — | RED(모듈 없음) → GREEN 10/10, 전체 34/34 |
-| 2026-12-11 00:55 | security-reviewer(서브에이전트) | 과제 12 AI 초안 변경(커밋 전) 보안 검토: 키 유출, origin, 남의 대회, 비용 | `docs/review/security-review-04-ai-draft.md` | 치명·높음 없음. 보통 2(DB 함수로 origin='ai' 직접 가능, AI 비용 한도 없음), 낮음 2(server-only 없음, 개수·길이 상한) | 사용자 결정 2026-12-11: 일부 받아들임, 처리는 문서 끝 「처리」(E21) |
-| 2026-12-11 00:55 | ai-integration-specialist(서브에이전트, 처음 씀) | 과제 12 OpenRouter 요청 형식·모델·실패 처리·프롬프트 검토 | `docs/review/ai-review-01-draft.md` | require_parameters·max_tokens 빠짐, 시간 초과가 Vercel 제한보다 길 수 있음, 저장 막힘 때 안내 빠짐, 근거 복사 지시 보강 | 사용자 결정 2026-12-11: 일부 받아들임, 처리는 문서 끝 「처리」(E21) |
+| 2026-12-11 00:51 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 과제 12 AI 초안: parseDraft·requestDrafts 시험 먼저 | `tests/unit/draft.test.ts`, `lib/ai/draft.ts` | — | RED(모듈 없음) → GREEN 10/10, 전체 34/34 |
+| 2026-12-11 00:53 | security-reviewer(서브에이전트) | 과제 12 AI 초안 변경(커밋 전) 보안 검토: 키 유출, origin, 남의 대회, 비용 | `docs/review/security-review-04-ai-draft.md` | 치명·높음 없음. 보통 2(DB 함수로 origin='ai' 직접 가능, AI 비용 한도 없음), 낮음 2(server-only 없음, 개수·길이 상한) | 사용자 결정 2026-12-11: 일부 받아들임, 처리는 문서 끝 「처리」(E21) |
+| 2026-12-11 00:53 | ai-integration-specialist(서브에이전트, 처음 씀) | 과제 12 OpenRouter 요청 형식·모델·실패 처리·프롬프트 검토 | `docs/review/ai-review-01-draft.md` | require_parameters·max_tokens 빠짐, 시간 초과가 Vercel 제한보다 길 수 있음, 저장 막힘 때 안내 빠짐, 근거 복사 지시 보강 | 사용자 결정 2026-12-11: 일부 받아들임, 처리는 문서 끝 「처리」(E21) |
 | 2026-12-11 01:07 | `superpowers:test-driven-development`(이 차례 앞에서 부른 스킬을 이어 따름, 새로 부르지 않음) | 검토 지적 고침을 시험 먼저 | `tests/unit/draft.test.ts` | — | RED 7개(1개는 이미 되던 동작) → GREEN 18/18, 전체 42/42 |
-| 2026-12-11 01:07 | Context7(MCP, `/vercel/next.js` v16) | 서버 액션 실행 시간을 페이지 `maxDuration`으로 정하는 법 확인 | (E21) | 「서버 액션은 페이지의 maxDuration을 따름」 | 그대로 적용, 빌드로 확인 |
-| 2026-12-11 01:07 | 사용자 터미널 탭(run_in_terminal) | 고치기 전·후 같은 재현 스크립트를 `git log -1`과 함께 실행 | `raw/E21-evidence-ai-draft.mjs` | 고친 뒤 첫 실행은 server-only를 맨 node가 못 찾아 멈춤 → 스크립트에 Next와 같은 연결을 넣음 | 출력 원문을 E21에 |
+| 2026-12-11 01:04 | Context7(MCP, `/vercel/next.js` v16) | 서버 액션 실행 시간을 페이지 `maxDuration`으로 정하는 법 확인 | (E21) | 「서버 액션은 페이지의 maxDuration을 따름」 | 그대로 적용, 빌드로 확인 |
+| 2026-12-11 01:05~01:07 | 사용자 터미널 탭(run_in_terminal) | 과제 12 고치기 전·후 같은 재현 스크립트를 `git log -1`과 함께 실행 | `raw/E21-evidence-ai-draft.mjs` | 고친 뒤 첫 실행은 server-only를 맨 node가 못 찾아 멈춤 → 스크립트에 Next와 같은 연결을 넣음 | 출력 원문을 E21에 |
 | 2026-12-11 01:29 | Supabase MCP(`execute_sql`, 읽기만) | 사용자 화면 확인 뒤 AI 초안의 origin·승인 상태를 DB에서 대조 | `raw/E23-task12-user-check.md` | AI 초안 3개 origin='ai', 2개 승인, 「가장」 문항은 판단 기준 비어 미승인 | 화면 결과와 같음 |
 | 2026-12-11 01:29 | `task-report`(커스텀 명령어, Skill 도구로 부름. 인자 12) | 과제 12 5항목 보고. 체크 항목마다 실제 확인 여부를 가려 씀 | (대화 보고) | 12-1~12-4 확인, 12-5 커밋은 사용자 지시 기다림 | 형식 그대로 따름 |
+| 2026-12-11 00:32 | Context7(MCP, `/websites/vercel`) | 보안 리뷰 2 지적 1번: Vercel 시스템 환경 변수(`VERCEL_PROJECT_PRODUCTION_URL` 등) 형식 확인 | `lib/site-url.ts` | 「https:// 없이 주소만 줌」 | 그대로 반영 |
+| 2026-12-11 00:33 | 앱 안 브라우저(MCP `Claude_Browser`) | 보안 리뷰 2 지적 1·2번 고친 뒤 화면 확인: `/login?error=` 코드별 문구, 깃허브 로그인 이동 주소의 `redirect_to` | (보고, `security-review-02-app.md`) | 정해 둔 코드만 문구가 보이고, 돌아올 주소는 localhost 고정 값 | — |
+| 2026-12-11 00:44, 00:46 | 사용자 터미널 탭(run_in_terminal) | 보안 리뷰 3 A·B·C 고치기 전·후 같은 재현 스크립트를 `git log -1`과 함께 실행 | `raw/E19-review3-login-url.md`, `raw/E19-evidence-site-url.mjs` | 고치기 전 B1~B3 재현, 고친 뒤 오류·정리됨 | 출력 원문을 E19에 |
+| 2026-12-11 00:45 | `superpowers:test-driven-development`(00:32에 부른 스킬을 이어 따름, 새로 부르지 않음) | 보안 리뷰 3 A·B·C 고침을 시험 먼저 | `tests/unit/login-safety.test.ts` | — | RED 3개(우선순위·`__proto__` 시험은 이미 통과) → GREEN 10/10, 전체 24/24 |
+| 2026-12-11 00:46 | 앱 안 브라우저(MCP `Claude_Browser`) | 보안 리뷰 3 고친 뒤 화면 확인: `/login?error=__proto__`·`constructor`, 깃허브 로그인 `redirect_to` | (E19 「다.」) | 이상한 코드는 문구 없음, 돌아올 주소 정상 | — |
+| 2026-12-11 00:49~00:50 | 앱 안 브라우저(MCP `Claude_Browser`, PDF 보기) | 과제 12 공고(12/4 PDF) 5·6·8쪽 읽기. `pdftotext`는 한글을 못 뽑고 Read는 pdftoppm이 없어 브라우저로 쪽을 확대해 읽음 | (E21 판단 근거) | 2.5절·`ai-draft`는 이전 판과 같음, 길이·개수 규칙 없음 | — |
+| 2026-12-11 00:51 | Context7(MCP, `/websites/openrouter_ai`) | OpenRouter chat completions 요청 형식과 structured outputs(`response_format` json_schema) 확인 | `lib/ai/draft.ts` | 주소·헤더·스키마 형식 | 그대로 반영 |
+| 2026-12-11 00:53 | 앱 안 브라우저(MCP `Claude_Browser`) | 과제 12 화면 확인을 하려 했으나 앱 안 브라우저가 로그인되어 있지 않음(비밀번호는 클로드가 넣지 않음) | `docs/checks/task12-user-check.md` | 화면 확인은 사용자 확인으로 넘김 | — |
+| 2026-12-11 01:21 | `evidence` 스킬의 `capture.ps1`(Skill 도구로 다시 부르지 않고 절차를 따름) | E22 클로드 창 캡처(잘못된 안내와 사용자 지적) | `img/20261211-0121_E22-2-…png` | — | — |
 
-## 아직 쓰지 않은 것(2026-12-10 17:10 기준)
+(위 9줄은 2026-12-11 기록 점검에서 대화 기록의 실제 호출 시각과 대조해 더함. 표의 줄은 적은 순서라 시각 순서와 다름)
 
-- 커스텀 명령어 `/task-report`: 과제 9·10 보고는 본 대화가 직접 씀. 과제 11(2026-12-10 17:27)부터 사용
-- 서브에이전트 product-manager, backend-developer, frontend-developer, qa-engineer: 아직 맡긴 일이 없음(ai-integration-specialist는 2026-12-11 과제 12에서 처음 씀)
+## 아직 쓰지 않은 것(2026-12-11 기록 점검 기준)
 
+- 서브에이전트 product-manager, backend-developer, frontend-developer, qa-engineer: 맡긴 일 없음(qa-engineer는 E17에서 부른 적 없이 「활용했다」고 잘못 보고했던 것)
+- Playwright MCP: 아직 안 씀(과제 14 배포 시험에서 씀)

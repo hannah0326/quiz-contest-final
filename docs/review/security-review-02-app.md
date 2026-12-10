@@ -48,3 +48,7 @@
 
 - Supabase Authentication → URL Configuration → Redirect URLs: **비어 있음(No Redirect URLs)**. 넓은 와일드카드가 없으므로 지적 1번의 「인증 code가 외부 사이트로 가는」 경로는 지금 열려 있지 않음
 - 과제 14(배포) 때 할 일: Vercel 주소를 와일드카드 없이 정확히 추가함(예: `https://<배포 주소>/auth/callback`). `*`나 `https://*.vercel.app` 같은 넓은 값은 넣지 않음
+
+## 5번 처리 결과(2026-12-11)
+- 서버 액션으로는 origin을 브라우저가 고를 수 없게 함(`83ba0e4`, 내보내지 않는 insertQuestion). DB 함수를 직접 부르는 길은 남으며, 보안 리뷰 4 1번으로 다시 지적됐고 사용자가 받아들이지 않기로 함(공고에 origin 규칙 없음)
+- 1·2번 고친 커밋 `36bf6a2`(재검토에서 새 문제, E19), 그 문제를 고친 커밋 `13a97f0`(태그 `QUIZ_11_06`)
