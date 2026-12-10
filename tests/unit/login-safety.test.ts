@@ -18,6 +18,27 @@ describe('siteUrl', () => {
   it('둘 다 없으면(로컬 개발) http://localhost:3000', () => {
     expect(siteUrl({})).toBe('http://localhost:3000');
   });
+
+  // 보안 리뷰 3(E19) A: 실제 접속 주소를 SITE_URL로 적으면 Vercel 값보다 먼저 씀
+  it('SITE_URL과 Vercel 운영 주소가 둘 다 있으면 SITE_URL을 씀', () => {
+    expect(siteUrl({ SITE_URL: 'https://quiz.example.com', VERCEL_PROJECT_PRODUCTION_URL: 'quiz.vercel.app' })).toBe(
+      'https://quiz.example.com',
+    );
+  });
+
+  // 보안 리뷰 3(E19) B: SITE_URL 값 검사, 운영에서 값이 없으면 localhost로 보내지 않음
+  it('SITE_URL의 앞뒤 공백과 경로는 떼고 주소(origin)만 씀', () => {
+    expect(siteUrl({ SITE_URL: ' https://quiz.example.com/app/ ' })).toBe('https://quiz.example.com');
+  });
+
+  it('SITE_URL에 https:// 가 없으면 오류', () => {
+    expect(() => siteUrl({ SITE_URL: 'quiz.example.com' })).toThrow(/SITE_URL/);
+    expect(() => siteUrl({ SITE_URL: 'localhost:3000' })).toThrow(/SITE_URL/);
+  });
+
+  it('운영(NODE_ENV=production)에서 SITE_URL도 Vercel 값도 없으면 오류', () => {
+    expect(() => siteUrl({ NODE_ENV: 'production' })).toThrow(/SITE_URL/);
+  });
 });
 
 describe('loginErrorMessage', () => {
@@ -34,5 +55,7 @@ describe('loginErrorMessage', () => {
 
   it('객체 속성 이름(toString 등)으로 문구를 꺼내지 못함', () => {
     expect(loginErrorMessage('toString')).toBeUndefined();
+    expect(loginErrorMessage('__proto__')).toBeUndefined();
+    expect(loginErrorMessage('constructor')).toBeUndefined();
   });
 });
