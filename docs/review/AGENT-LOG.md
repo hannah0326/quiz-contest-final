@@ -24,10 +24,22 @@
 | `skills/db-test/SKILL.md` | 스킬 | (본 대화의 도구) | — | 과제 3~8에서 손으로 반복한 DB 시험 절차 |
 | `commands/task-report.md` | 커스텀 명령어 | (본 대화의 도구) | — | 과제마다 쓰는 5항목 보고 |
 
-복사할 때 바꾼 것: 원본 5개에는 frontmatter의 `tools` 칸이 없어 모든 도구를 물려받았음. 강의 7.3.2.2목 교수 시연처럼 역할에 맞게 도구를 줄임(문서 담당 product-manager는 명령 실행 없음, 고칠 점을 알리는 qa-engineer는 파일 수정 없음). 본문은 원본 그대로임.
+복사할 때 바꾼 것(본 대화가 원본 `Study_05_02/.claude/agents/*.md`와 직접 `cmp`로 비교함. qa-engineer 서브에이전트를 쓴 것이 아님. 14:47에는 qa-engineer.md 하나만 비교했고, 2026-12-10 17:21에 5개를 모두 비교해 본문이 같음을 확인함. E17): 원본 5개에는 frontmatter의 `tools` 칸이 없어 모든 도구를 물려받았음. 강의 7.3.2.2목 교수 시연처럼 역할에 맞게 도구를 줄임(문서 담당 product-manager는 명령 실행 없음, 고칠 점을 알리는 qa-engineer는 파일 수정 없음). 본문은 원본 그대로임.
 
 ## 활용 기록
 
 | 날짜(KST) | 누구에게(종류) | 맡긴 일 | 결과 파일 | 지적 | 받아들였는지와 근거 |
 |---|---|---|---|---|---|
 | 2026-12-10 15:05 | security-reviewer(서브에이전트) | `supabase/migrations` 001~006b 전체 보안 검토. 만든 대화와 맥락을 분리해 만든 쪽이 놓친 곳을 찾게 함 | `docs/review/security-review-01-migrations.md` | 보통 1(응시 잠금 트리거가 관리자 경로의 점수 조작·INSERT·DELETE를 막지 않음), 낮음 5 | 1·2번은 본 대화가 실제 DB에서 확인함. 사용자 결정: 1~4번 고침, 5·6번은 근거를 적고 받아들이지 않음(리뷰 파일 끝) |
+| 2026-12-08 03:13 | `superpowers:brainstorming`(플러그인 스킬, Skill 도구로 부름) | 과제 공고를 읽고 무엇을 만들지 정리 | `docs/PRD.md`, `docs/DESIGN.md` | — | 설계 문서로 이어짐 |
+| 2026-12-08 03:32 | `superpowers:writing-plans`(플러그인 스킬, Skill 도구로 부름) | 구현 계획 작성 | `docs/PLAN.md` | — | 과제 0~14 계획으로 씀 |
+| 2026-12-09 04:14 | `superpowers:executing-plans`, `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 계획대로 과제를 차례로 하고, 시험을 먼저 써서 실패를 본 뒤 구현 | 과제 1~11의 커밋 | — | 과제마다 RED→GREEN을 증거로 남김(E09, E10, E12, E16) |
+| 2026-12-10 15:30~15:38 | `db-test`(프로젝트 스킬) — **Skill 도구로 부르지 않고 본 대화가 `SKILL.md` 절차를 읽어 직접 따라 함** | 마이그레이션 007 적용 뒤 DB 시험 01~07 실행(01~04는 스킬에 적은 방식대로 묶어 실행) | `docs/evidence/raw/E12-review-fixes-tdd.md` | — | 94·37·27·13개 모두 통과. 정식으로 부르지 않은 것과 이 줄을 빠뜨린 것은 E17에 기록 |
+| 2026-12-10 15:16~16:44 | `evidence`(프로젝트 스킬) — **Skill 도구로 부르지 않고 본 대화가 `SKILL.md` 규칙을 따라 직접 기록하고 `capture.ps1`을 직접 실행함** | 증거 E12~E16 원문 기록, INDEX 갱신, 클로드 창 캡처(E15-2) | `docs/evidence/` | — | 위와 같음(E17) |
+| 2026-12-10 17:13 | security-reviewer(서브에이전트) | 과제 9~11 서버·화면 코드(proxy, 서버 액션, 로그인 돌아올 주소, 출제자 칸의 정답·자료 노출, 비밀 키 import 경로) 보안 검토 | `docs/review/security-review-02-app.md` | 보통 1(로그인 돌아올 주소를 요청 헤더로 만듦), 낮음 4. 정답·자료·비밀 키 노출 없음 | 사용자 결정 전 |
+
+## 아직 쓰지 않은 것(2026-12-10 17:10 기준)
+
+- 커스텀 명령어 `/task-report`: 한 번도 쓰지 않음. 과제 9·10의 5항목 보고는 본 대화가 직접 씀
+- 서브에이전트 product-manager, backend-developer, frontend-developer, ai-integration-specialist, qa-engineer: 아직 맡긴 일이 없음
+
