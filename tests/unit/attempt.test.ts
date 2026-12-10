@@ -1,7 +1,19 @@
 // 작성: 2026-12-11 02:30 KST
 // 과제 13 응시 화면의 순수 함수: 화면 이탈 중복 거르기, 서버 시각 기준 남은 시간, 안내·결과 문구
 import { describe, expect, it } from 'vitest';
-import { formatRemaining, isNewLeave, leaveMessage, remainingSeconds, submitResultText, submittedNotice } from '@/lib/attempt';
+import {
+  estimateServerNow,
+  formatRemaining,
+  isAlreadySubmitted,
+  isNewLeave,
+  isPastDeadline,
+  leaveMessage,
+  remainingMs,
+  rpcErrorText,
+  runAction,
+  submitResultText,
+  submittedNotice,
+} from '@/lib/attempt';
 
 describe('isNewLeave: 한 번 벗어날 때 visibilitychange와 blur가 함께 와도 1번만 셈', () => {
   it('처음 벗어나면 셈', () => {
@@ -15,23 +27,73 @@ describe('isNewLeave: 한 번 벗어날 때 visibilitychange와 blur가 함께 �
   });
 });
 
-describe('remainingSeconds: 서버 시각 기준 남은 시간(초)', () => {
+// 고침 2026-12-11 03:40 KST(QA 리뷰 Q5·Q6, 보안 리뷰 S1): 남은 시간은 ms로 계산, 화면은 올림 초, 지각 안내는 마감이 지난 뒤에만
+describe('remainingMs: DB 시각 기준 남은 시간(ms)', () => {
   const deadline = '2026-12-11T03:05:00Z';
-  const serverNow = '2026-12-11T03:00:00Z';
-  it('서버 현재 시각과 마감의 차이에서 화면을 연 뒤 흐른 시간을 뺌', () => {
-    expect(remainingSeconds(deadline, serverNow, 0)).toBe(300);
-    expect(remainingSeconds(deadline, serverNow, 61_500)).toBe(238);
-  });
-  it('마감이 지나면 0(음수 아님)', () => {
-    expect(remainingSeconds(deadline, serverNow, 400_000)).toBe(0);
+  it('마감 시각에서 지금 서버 시각을 뺌', () => {
+    expect(remainingMs(deadline, Date.parse('2026-12-11T03:00:00Z'))).toBe(300_000);
+    expect(remainingMs(deadline, Date.parse('2026-12-11T03:05:01Z'))).toBe(-1000);
   });
 });
 
-describe('formatRemaining', () => {
+describe('estimateServerNow: 서버 시각을 받아 온 왕복 시간의 반을 더해 지금 서버 시각을 추정', () => {
+  it('요청 0ms, 응답 200ms, 지금 1200ms면 서버 시각 + 100 + 1000', () => {
+    expect(estimateServerNow(50_000, 0, 200, 1200)).toBe(51_100);
+  });
+});
+
+describe('formatRemaining: 남은 ms를 분:초로(올림)', () => {
   it('분:초 두 자리', () => {
-    expect(formatRemaining(300)).toBe('5:00');
-    expect(formatRemaining(65)).toBe('1:05');
+    expect(formatRemaining(300_000)).toBe('5:00');
+    expect(formatRemaining(65_000)).toBe('1:05');
+  });
+  it('1초 미만이 남으면 0:01(아직 지각 아님), 지나면 0:00', () => {
+    expect(formatRemaining(500)).toBe('0:01');
     expect(formatRemaining(0)).toBe('0:00');
+    expect(formatRemaining(-3000)).toBe('0:00');
+  });
+});
+
+describe('isPastDeadline: DB와 같은 경계(now() > 마감)', () => {
+  it('남은 ms가 0보다 작을 때만 지각', () => {
+    expect(isPastDeadline(500)).toBe(false);
+    expect(isPastDeadline(0)).toBe(false);
+    expect(isPastDeadline(-1)).toBe(true);
+  });
+});
+
+describe('rpcErrorText: DB 오류를 result 문구로(Q1)', () => {
+  it('「막힘」으로 시작하는 DB 메시지는 그대로', () => {
+    expect(rpcErrorText({ message: '막힘: 대회가 없음' }, '대회를 읽지 못함')).toBe('막힘: 대회가 없음');
+  });
+  it('그 밖의 오류는 「실패」(연결 실패 등을 「막힘」으로 속이지 않음)', () => {
+    expect(rpcErrorText({ message: 'fetch failed' }, '내 응시를 읽지 못함')).toBe('실패: 내 응시를 읽지 못함');
+  });
+  it('주소의 대회 id 형식이 틀리면(22P02) 지정한 막힘 문구', () => {
+    expect(rpcErrorText({ message: 'invalid input syntax for type uuid', code: '22P02' }, '대회를 읽지 못함', '막힘: 대회가 없음')).toBe(
+      '막힘: 대회가 없음',
+    );
+  });
+});
+
+describe('runAction: 서버 액션이 던져도 화면에 결과를 남김(Q2·Q4)', () => {
+  it('성공하면 그 값', async () => {
+    expect(await runAction(async () => 3, null)).toBe(3);
+  });
+  it('던지면 대신할 값', async () => {
+    const fallback = { ok: false, result: '실패: 서버에 연결하지 못함' };
+    expect(
+      await runAction(async () => {
+        throw new Error('network');
+      }, fallback),
+    ).toBe(fallback);
+  });
+});
+
+describe('isAlreadySubmitted: 다른 탭에서 이미 낸 응시(Q3)', () => {
+  it('「막힘: 이미 제출한 응시임」이면 참', () => {
+    expect(isAlreadySubmitted('막힘: 이미 제출한 응시임')).toBe(true);
+    expect(isAlreadySubmitted('막힘: 선택지 번호는 1~4여야 함')).toBe(false);
   });
 });
 

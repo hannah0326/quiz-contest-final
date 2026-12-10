@@ -3,6 +3,7 @@
 // qz_contest_view는 외부인도 부를 수 있고, 자료·정답은 출제자 본인에게만 줌
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { rpcErrorText } from '@/lib/attempt';
 import { contestStatus, formatKst } from '@/lib/kst';
 import { createClient } from '@/lib/supabase/server';
 import { PlayerPanel } from './PlayerPanel';
@@ -27,7 +28,10 @@ async function ContestArea({ params }: { params: PageProps<'/contests/[id]'>['pa
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('qz_contest_view', { p_contest_id: id });
   if (error || !data) {
-    return <p data-testid="result">{error?.message.startsWith('막힘') ? error.message : '막힘: 대회가 없음'}</p>;
+    // 연결 실패 등은 「실패」, 없는 대회·틀린 id는 「막힘」(고침 2026-12-11 03:42 KST, QA 리뷰 1 Q1)
+    return (
+      <p data-testid="result">{error ? rpcErrorText(error, '대회를 읽지 못함. 새로 고쳐 주세요', '막힘: 대회가 없음') : '막힘: 대회가 없음'}</p>
+    );
   }
 
   const c = data as ContestView;

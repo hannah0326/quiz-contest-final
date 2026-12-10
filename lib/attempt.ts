@@ -4,19 +4,52 @@
 // 한 번 벗어날 때 visibilitychange(hidden)와 blur가 함께 오므로, 직전 기록에서 1초 안이면 세지 않음
 export const LEAVE_WINDOW_MS = 1000;
 
+// nowMs는 performance.now() 값을 씀(벽시계가 뒤로 가도 영향 없음, QA 리뷰 1 Q7)
 export function isNewLeave(lastAt: number | null, nowMs: number): boolean {
   return lastAt === null || nowMs - lastAt >= LEAVE_WINDOW_MS;
 }
 
-// 남은 시간(초): 서버가 준 마감 시각과 서버 현재 시각의 차이에서, 화면을 연 뒤 흐른 시간을 뺌(공고 2.2절 5번 서버 시각 기준)
-export function remainingSeconds(deadlineIso: string, serverNowIso: string, elapsedMs: number): number {
-  const ms = Date.parse(deadlineIso) - Date.parse(serverNowIso) - elapsedMs;
-  return Math.max(0, Math.floor(ms / 1000));
+// 남은 시간(ms): DB가 준 마감 시각과 지금 DB 시각의 차이(공고 2.2절 5번 서버 시각 기준)
+// 고침 2026-12-11 03:41 KST(보안 리뷰 5 S1, QA 리뷰 1 Q5·Q6): Next 서버 시각 대신 DB 시각, 초 내림 대신 ms로 계산
+export function remainingMs(deadlineIso: string, serverNowMs: number): number {
+  return Date.parse(deadlineIso) - serverNowMs;
 }
 
-export function formatRemaining(sec: number): string {
-  const s = Math.max(0, Math.floor(sec));
+// 서버 시각을 요청한 때(sentAt)와 받은 때(receivedAt)의 왕복 시간 반을 더해, 지금(nowPerf) 서버 시각을 추정함(performance.now 기준)
+export function estimateServerNow(serverMs: number, sentAt: number, receivedAt: number, nowPerf: number): number {
+  return serverMs + (receivedAt - sentAt) / 2 + (nowPerf - receivedAt);
+}
+
+// DB는 now() > 마감이면 지각. 같은 경계로 남은 ms가 0보다 작을 때만 지각 안내
+export function isPastDeadline(ms: number): boolean {
+  return ms < 0;
+}
+
+// 남은 ms를 분:초로. 올림이라 1초 미만이 남으면 0:01(0:00은 마감이 된 뒤)
+export function formatRemaining(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// DB 오류 → result 문구(QA 리뷰 1 Q1). 「막힘」은 그대로, 주소의 id 형식 오류(22P02)는 지정한 막힘, 그 밖은 「실패」
+export function rpcErrorText(error: { message: string; code?: string }, fail: string, invalidId?: string): string {
+  if (error.message.startsWith('막힘')) return error.message;
+  if (invalidId && error.code === '22P02') return invalidId;
+  return `실패: ${fail}`;
+}
+
+// 서버 액션이 던져도(네트워크 끊김 등) 화면이 결과를 남기게 대신할 값을 돌려줌(QA 리뷰 1 Q2·Q4)
+export async function runAction<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await fn();
+  } catch {
+    return fallback;
+  }
+}
+
+// 다른 탭에서 이미 낸 응시면 이 탭도 잠금(QA 리뷰 1 Q3). 문구는 qz_submit_attempt의 막힘
+export function isAlreadySubmitted(result: string): boolean {
+  return result.startsWith('막힘: 이미 제출한 응시임');
 }
 
 export function leaveMessage(count: number): string {

@@ -2,6 +2,7 @@
 // 대회 화면의 응시자 칸(과제 13): 응시가 없으면 start-attempt, 푸는 중이면 「이어 풀기」 링크(표지 없음, 공고 2.6.6항),
 // 제출했으면 my-answers-link. 출제자에게는 응시 단추를 두지 않음(DB도 응시자만 허용)
 import Link from 'next/link';
+import { rpcErrorText } from '@/lib/attempt';
 import { createClient, getMe } from '@/lib/supabase/server';
 import { StartAttemptButton } from './StartAttemptButton';
 
@@ -19,7 +20,9 @@ export async function PlayerPanel({ contestId }: { contestId: string }) {
   if (me.role !== 'player') return null;
 
   const supabase = await createClient();
-  const { data } = await supabase.rpc('qz_my_attempt', { p_contest_id: contestId });
+  const { data, error } = await supabase.rpc('qz_my_attempt', { p_contest_id: contestId });
+  // 읽기에 실패하면 응시 단추를 숨기고 「실패」를 보임(고침 2026-12-11 03:42 KST, QA 리뷰 1 Q1)
+  if (error) return <p data-testid="result">{rpcErrorText(error, '내 응시를 읽지 못함. 새로 고쳐 주세요')}</p>;
   const mine = ((data ?? []) as MyAttempt[])[0];
 
   if (!mine) return <StartAttemptButton contestId={contestId} />;

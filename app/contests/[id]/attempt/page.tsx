@@ -4,12 +4,18 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { submittedNotice } from '@/lib/attempt';
+import { rpcErrorText, submittedNotice } from '@/lib/attempt';
 import { createClient, getMe } from '@/lib/supabase/server';
 import { AttemptForm, type AttemptQuestion } from './AttemptForm';
 
 type MyAttempt = { attempt_id: string; submitted_at: string | null; is_late: boolean };
-type AttemptView = { attempt_id: string; deadline: string; leave_count: number; questions: AttemptQuestion[] };
+type AttemptView = {
+  attempt_id: string;
+  deadline: string;
+  server_now: string;
+  leave_count: number;
+  questions: AttemptQuestion[];
+};
 
 async function AttemptArea({ params }: { params: PageProps<'/contests/[id]/attempt'>['params'] }) {
   const { id } = await params;
@@ -17,9 +23,17 @@ async function AttemptArea({ params }: { params: PageProps<'/contests/[id]/attem
   if (!me) redirect('/login');
 
   const supabase = await createClient();
-  const { data } = await supabase.rpc('qz_my_attempt', { p_contest_id: id });
-  const mine = ((data ?? []) as MyAttempt[])[0];
+  const { data, error: myError } = await supabase.rpc('qz_my_attempt', { p_contest_id: id });
   const back = <Link href={`/contests/${id}`}>대회 화면으로</Link>;
+  // 읽기 실패를 「응시가 없음」으로 속이지 않음(고침 2026-12-11 03:42 KST, QA 리뷰 1 Q1)
+  if (myError) {
+    return (
+      <p data-testid="result">
+        {rpcErrorText(myError, '내 응시를 읽지 못함. 새로 고쳐 주세요', '막힘: 대회가 없음')} {back}
+      </p>
+    );
+  }
+  const mine = ((data ?? []) as MyAttempt[])[0];
   if (!mine) {
     return <p data-testid="result">막힘: 이 대회에 시작한 응시가 없음. {back}</p>;
   }
@@ -41,18 +55,16 @@ async function AttemptArea({ params }: { params: PageProps<'/contests/[id]/attem
 
   const { data: view, error } = await supabase.rpc('qz_get_attempt', { p_attempt_id: mine.attempt_id });
   if (error || !view) {
-    return <p data-testid="result">{error?.message.startsWith('막힘') ? error.message : '실패: 응시를 읽지 못함'}</p>;
+    return <p data-testid="result">{error ? rpcErrorText(error, '응시를 읽지 못함') : '실패: 응시를 읽지 못함'}</p>;
   }
   const a = view as AttemptView;
-  // 남은 시간을 서버 시각으로 맞추려고 서버의 지금 시각을 함께 넘김(createClient의 io() 뒤라 요청마다 계산)
-  // eslint-disable-next-line react-hooks/purity
-  const serverNow = new Date(Date.now()).toISOString();
+  // 남은 시간은 DB 시각(server_now) 기준(고침 2026-12-11 03:42 KST, 보안 리뷰 5 S1). 화면이 열린 뒤 AttemptForm이 다시 맞춤
   return (
     <AttemptForm
       contestId={id}
       attemptId={a.attempt_id}
       deadline={a.deadline}
-      serverNow={serverNow}
+      serverNow={a.server_now}
       leaveCount={a.leave_count}
       questions={a.questions}
     />

@@ -35,3 +35,10 @@ export async function recordLeave(attemptId: string): Promise<number | null> {
   const { data, error } = await supabase.rpc('qz_record_leave', { p_attempt_id: attemptId });
   return error ? null : (data as number);
 }
+
+// 응시 화면이 남은 시간을 DB 시각에 맞추려고 부름(고침 2026-12-11 03:42 KST, 보안 리뷰 5 S1·QA 리뷰 1 Q5). 실패하면 null
+export async function serverTime(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('qz_server_now');
+  return error ? null : (data as string);
+}

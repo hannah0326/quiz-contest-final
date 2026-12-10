@@ -5,6 +5,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { startAttempt } from '@/app/actions/attempts';
+import { runAction } from '@/lib/attempt';
 
 export function StartAttemptButton({ contestId }: { contestId: string }) {
   const router = useRouter();
@@ -18,7 +19,11 @@ export function StartAttemptButton({ contestId }: { contestId: string }) {
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            const r = await startAttempt(contestId);
+            // 던져도 result에 「실패」를 남김(고침 2026-12-11 03:42 KST, QA 리뷰 1 Q2)
+            const r = await runAction(() => startAttempt(contestId), {
+              ok: false,
+              result: '실패: 서버에 연결하지 못함. 다시 눌러 주세요',
+            });
             if (r.ok) router.push(`/contests/${contestId}/attempt`);
             else setResult(r.result);
           })

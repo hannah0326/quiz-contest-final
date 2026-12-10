@@ -5,8 +5,17 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { recordLeave, submitAttempt } from '@/app/actions/attempts';
-import { formatRemaining, isNewLeave, leaveMessage, remainingSeconds } from '@/lib/attempt';
+import { recordLeave, serverTime, submitAttempt } from '@/app/actions/attempts';
+import {
+  estimateServerNow,
+  formatRemaining,
+  isAlreadySubmitted,
+  isNewLeave,
+  isPastDeadline,
+  leaveMessage,
+  remainingMs,
+  runAction,
+} from '@/lib/attempt';
 
 export type AttemptQuestion = { question_id: string; body: string; choices: { choice: number; text: string }[] };
 
@@ -24,17 +33,28 @@ export function AttemptForm(props: {
   const [result, setResult] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [remaining, setRemaining] = useState(() => remainingSeconds(deadline, serverNow, 0));
-  const openedAt = useRef<number | null>(null);
+  const [remaining, setRemaining] = useState(() => remainingMs(deadline, Date.parse(serverNow)));
+  // DB 시각 맞춤: serverMs는 perf(performance.now) 때의 DB 시각
+  const sync = useRef<{ serverMs: number; perf: number } | null>(null);
   const lastLeave = useRef<number | null>(null);
   const submittedRef = useRef(false);
 
-  // 남은 시간: 화면을 연 때부터 흐른 시간을 서버 기준 남은 시간에서 뺌
+  // 남은 시간: DB 시각 기준(고침 2026-12-11 03:42 KST, 보안 리뷰 5 S1·QA 리뷰 1 Q5)
+  // 처음에는 화면을 그릴 때 받은 DB 시각을 쓰고, 화면이 열리면 qz_server_now()를 한 번 불러 왕복 시간의 반을 더해 다시 맞춤
   useEffect(() => {
-    openedAt.current = performance.now();
-    const timer = setInterval(() => {
-      setRemaining(remainingSeconds(deadline, serverNow, performance.now() - (openedAt.current ?? 0)));
-    }, 1000);
+    sync.current = { serverMs: Date.parse(serverNow), perf: performance.now() };
+    const tick = () => {
+      const s = sync.current;
+      if (s) setRemaining(remainingMs(deadline, s.serverMs + (performance.now() - s.perf)));
+    };
+    const sentAt = performance.now();
+    runAction(() => serverTime(), null).then((iso) => {
+      if (!iso) return;
+      const receivedAt = performance.now();
+      sync.current = { serverMs: estimateServerNow(Date.parse(iso), sentAt, receivedAt, receivedAt), perf: receivedAt };
+      tick();
+    });
+    const timer = setInterval(tick, 250);
     return () => clearInterval(timer);
   }, [deadline, serverNow]);
 
@@ -42,10 +62,11 @@ export function AttemptForm(props: {
   useEffect(() => {
     function onLeave() {
       if (submittedRef.current) return;
-      const now = Date.now();
+      const now = performance.now(); // 벽시계 대신(QA 리뷰 1 Q7)
       if (!isNewLeave(lastLeave.current, now)) return;
       lastLeave.current = now;
-      recordLeave(attemptId).then((n) => {
+      // 실패해도(네트워크 끊김) 처리되지 않은 오류로 남기지 않음(QA 리뷰 1 Q4)
+      runAction(() => recordLeave(attemptId), null).then((n) => {
         if (n !== null) setLeaves(n);
       });
     }
@@ -62,9 +83,13 @@ export function AttemptForm(props: {
 
   function submit() {
     startTransition(async () => {
-      const r = await submitAttempt(attemptId, answers);
+      // 던져도 result에 「실패」를 남김(QA 리뷰 1 Q2). 다른 탭에서 이미 냈으면 이 탭도 잠금(Q3)
+      const r = await runAction(() => submitAttempt(attemptId, answers), {
+        ok: false,
+        result: '실패: 서버에 연결하지 못함. 다시 눌러 주세요',
+      });
       setResult(r.result);
-      if (r.ok) {
+      if (r.ok || isAlreadySubmitted(r.result)) {
         submittedRef.current = true;
         setSubmitted(true);
       }
@@ -75,7 +100,7 @@ export function AttemptForm(props: {
     <section aria-label="응시">
       <p>
         남은 시간: {formatRemaining(remaining)}
-        {remaining === 0 && ' (제한 시간이 지남. 지금 내면 지각 제출로 기록됨)'}
+        {isPastDeadline(remaining) && ' (제한 시간이 지남. 지금 내면 지각 제출로 기록됨)'}
       </p>
       <p>{leaveMessage(leaves)}</p>
       <form
