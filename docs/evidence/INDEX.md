@@ -24,7 +24,9 @@
 | E09 | 12-09 04:40~04:43 | 과제 3 보안 점검기 경고(`rls_auto_enable` 실행 권한) → 시험 37·38 RED → `001b` → 39개 GREEN, 경고 0 | `E09-1-red-green-001b.png`, `E09-2-001b-migration.png` | ffb09ea | TDD, 클로드가 찾은 보안 문제 |
 | E10 | 12-09 05:05~05:29 | **클로드 오류**: DESIGN 87·88줄과 PLAN이 자료 저장 방식에서 서로 다름(문서 작성 실수) → 승인 뒤 자료를 바꿀 수 있는 허점 재현 → 사용자 결정(승인 문항 있으면 막기) → 시험 28개 RED → `004` 적용 승인 | `E10-1-task5-loophole-user-decision.png`, `E10-2-claude-admits-doc-mismatch.png`, `E10-3-repro-source-change.png`, `E10-4-red-then-004-approval.png` | ea1b34b, 91aae13(고치기 전), e35ae97(문서), 4e890b9(고침) | 클로드 오류 사례, 사람의 결정 |
 | E11 | 12-10 14:35~14:42 | 에이전트: 원본 `Study_05_02/.claude/agents` 5개(11-12 작성) 확인 → 복사·보완 결정 | `E11-1-original-agents-explorer.png`, `E11-2-copy-and-supplement-decision.png` | d7eb499 | 서브에이전트 준비 |
-| E12 | 12-10 15:40 | 리뷰 지적 1~4번 고침: 시험 07 RED(13개 중 11개 실패, 시험 설계 실수도 기록) → `007` 적용 → 13/13, 01~06과 vitest 모두 통과 | `raw/E12-review-fixes-tdd.md` | (다음 커밋) | TDD, 클로드 오류를 고친 과정, 리뷰 반영 |
+| E12 | 12-10 15:40 | 리뷰 지적 1~4번 고침: 시험 07 RED(13개 중 11개 실패, 시험 설계 실수도 기록) → `007` 적용 → 13/13, 01~06과 vitest 모두 통과 | `raw/E12-review-fixes-tdd.md` | a4af7a8 `QUIZ_08_05` | TDD, 클로드 오류를 고친 과정, 리뷰 반영 |
+| E13 | 12-10 15:55 | 과제 9: 표지 점검(`/`, `/login`), 로그인 실패 안내, 깃허브 인증 화면 이동, 브라우저 번들 비밀 키 검사 0건 | `raw/E13-task9-login.md`, `E13-1-github-auth-screen.jpg` | (다음 커밋) | 표지 점검, 보안 확인 |
+| E14 | 12-10 16:16 | **사용자가 찾은 오류(클로드 오류)**: 로그인 뒤 `/onboarding`에서 Next.js 「Date.now() while prerendering」. 클로드는 로그인 전 상태만 확인해 놓침. 까닭: Partial Prefetching + Supabase `getClaims()`의 만료 확인 | `raw/E14-onboarding-date-now.md`, `E14-1-nextjs-date-now-issue.png`, `E14-2-onboarding-after-login.png` | (고치기 전 커밋) | 클로드 오류 사례, 사람의 검토 |
 
 ## 보고서에 쓰지 않기로 한 캡처(`img/_excluded/`)
 
