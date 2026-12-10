@@ -11,7 +11,7 @@ description: 퀴즈 대회 앱의 DB 시험(pgTAP)을 Supabase MCP로 실행할 
 
 - `supabase/migrations/`에 마이그레이션을 적용한 뒤
 - 과제를 커밋하기 전, 배포하기 전
-- 인자: `01`~`06` 같은 시험 번호, 또는 `all`(인자가 없으면 `all`)
+- 인자: `01`~`07` 같은 시험 번호, 또는 `all`(인자가 없으면 `all`)
 
 ## 절차
 
@@ -19,7 +19,7 @@ description: 퀴즈 대회 앱의 DB 시험(pgTAP)을 Supabase MCP로 실행할 
 2. 실행할 SQL을 만든다
    - 시험 파일 하나: `_fixtures.sql`(주석 줄 빼고) + 시험 파일 본문을 그대로 이어 붙인다
    - 여러 파일을 한 번에(`01`~`04`처럼 서로 데이터를 건드리지 않는 것): 파일마다 `select plan(N);`, 끝의 `string_agg` 줄과 `rollback;`을 빼고, 앞에 `reset role;`을 넣은 뒤, 맨 앞에 `plan(N의 합)`, 맨 뒤에 `string_agg` 줄과 `rollback;`을 한 번만 둔다
-   - `05`, `06`은 각각 따로 실행한다(서로 같은 응시자를 쓰므로)
+   - `05`, `06`, `07`은 각각 따로 실행한다(서로 같은 응시자를 쓰므로)
 3. `mcp__supabase__execute_sql`로 보낸다. 모두 `begin … rollback` 안이므로 DB에 남는 것이 없다
 4. 결과를 읽는다
    - `not ok`가 하나라도 있거나 마지막에 `# Looks like you failed`가 있으면 실패

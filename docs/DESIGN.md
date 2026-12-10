@@ -113,6 +113,10 @@
 - 대회 시작 뒤에는 `qz_contests`의 시각·자료와 `qz_questions`의 변경을 막는 트리거를 둠. 나중에 함수를 잘못 고쳐도 규칙이 지켜지게 함(F9)
 - 승인한 문항이 있는 대회의 자료 내용 변경·삭제를 막는 트리거를 둠(`qz_sources_lock`에 더함, F10)
 - `qz_profiles.role` 변경과 `qz_attempts`의 `score`, `submitted_at`, `started_at` 변경을 막는 트리거를 둠. 제출 함수 안에서 한 번만 바꾸는 경우는 허용함(F29)
+  - 미제출에서 제출로 바뀔 때도 `submitted_at = now()`, `is_late`는 서버 시각으로, `score`는 저장된 답안대로 센 값(지각이면 0)이어야 함. 관리자 권한으로도 다른 점수를 넣지 못함(보안 리뷰 1의 1번, `007`)
+  - `qz_attempts`의 DELETE는 언제나 막고, INSERT는 미제출 상태이고 시작 시각이 서버 시각 이전일 때만 받음(`007`)
+  - 한계: DB 소유자는 트리거를 끌 수 있음. 마감 뒤 DB 변경 금지(공고 3.2절 1번)로 관리함
+- `qz_questions.choices`는 1차원 배열만 받음(check 제약, `007`). 모든 `qz_` 함수의 `search_path`는 `public, pg_temp`(`007`)
 
 ## 4. 화면 (공고 2.6)
 

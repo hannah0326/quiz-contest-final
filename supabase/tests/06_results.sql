@@ -28,34 +28,41 @@ insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000b5
 insert into qz_profiles (user_id, display_name, role) values ('00000000-0000-0000-0000-0000000000b5', '응시자T', 'player');
 
 -- c10 응시: P 3점 100.7초(이탈 2번), Q 3점 100.2초, R 2점 50초, S 지각, T 미제출
+-- 응시 잠금(007)은 제출 시각을 서버 시각으로만, 점수·지각은 저장된 답안으로 센 값만 받음
+-- 그래서 걸린 시간만큼 앞서 시작한 것으로 넣고, 답안을 먼저 넣은 뒤 now()로 제출 처리함(2026-12-10 고침)
 insert into qz_attempts (id, contest_id, player_id, started_at, leave_count, question_order, choice_orders)
   select v.id, '00000000-0000-0000-0000-000000000c10', v.player, now() - v.ago, v.leaves,
          (select array_agg(id order by body) from qz_questions where contest_id = '00000000-0000-0000-0000-000000000c10'),
          (select jsonb_object_agg(id::text, '[1,2,3,4]'::jsonb) from qz_questions where contest_id = '00000000-0000-0000-0000-000000000c10')
-    from (values ('00000000-0000-0000-0000-000000000e10'::uuid, '00000000-0000-0000-0000-0000000000b1'::uuid, interval '10 minutes', 2),
-                 ('00000000-0000-0000-0000-000000000e11'::uuid, '00000000-0000-0000-0000-0000000000b2'::uuid, interval '9 minutes', 0),
-                 ('00000000-0000-0000-0000-000000000e12'::uuid, '00000000-0000-0000-0000-0000000000b3'::uuid, interval '8 minutes', 0),
-                 ('00000000-0000-0000-0000-000000000e13'::uuid, '00000000-0000-0000-0000-0000000000b4'::uuid, interval '15 minutes', 0),
+    from (values ('00000000-0000-0000-0000-000000000e10'::uuid, '00000000-0000-0000-0000-0000000000b1'::uuid, interval '100.7 seconds', 2),
+                 ('00000000-0000-0000-0000-000000000e11'::uuid, '00000000-0000-0000-0000-0000000000b2'::uuid, interval '100.2 seconds', 0),
+                 ('00000000-0000-0000-0000-000000000e12'::uuid, '00000000-0000-0000-0000-0000000000b3'::uuid, interval '50 seconds', 0),
+                 ('00000000-0000-0000-0000-000000000e13'::uuid, '00000000-0000-0000-0000-0000000000b4'::uuid, interval '400 seconds', 0),
                  ('00000000-0000-0000-0000-000000000e14'::uuid, '00000000-0000-0000-0000-0000000000b5'::uuid, interval '7 minutes', 0)) as v(id, player, ago, leaves);
--- P의 답안: 앞 3문항은 정답(1), 뒤 2문항은 오답(2)
+-- 답안: 정답은 모두 1. P·Q는 앞 3문항, R은 앞 2문항만 정답(1)이고 나머지는 오답(2). S는 모두 정답이지만 지각이라 0점
 insert into qz_responses (attempt_id, question_id, choice)
-  select '00000000-0000-0000-0000-000000000e10', id, case when row_number() over (order by body) <= 3 then 1 else 2 end
-    from qz_questions where contest_id = '00000000-0000-0000-0000-000000000c10';
-update qz_attempts a set submitted_at = a.started_at + v.took, score = v.score, is_late = v.late
-  from (values ('00000000-0000-0000-0000-000000000e10'::uuid, interval '100.7 seconds', 3, false),
-               ('00000000-0000-0000-0000-000000000e11'::uuid, interval '100.2 seconds', 3, false),
-               ('00000000-0000-0000-0000-000000000e12'::uuid, interval '50 seconds', 2, false),
-               ('00000000-0000-0000-0000-000000000e13'::uuid, interval '400 seconds', 0, true)) as v(id, took, score, late)
+  select v.attempt_id, q.id, case when q.rn <= v.correct then 1 else 2 end
+    from (select id, row_number() over (order by body) as rn
+            from qz_questions where contest_id = '00000000-0000-0000-0000-000000000c10') as q,
+         (values ('00000000-0000-0000-0000-000000000e10'::uuid, 3),
+                 ('00000000-0000-0000-0000-000000000e11'::uuid, 3),
+                 ('00000000-0000-0000-0000-000000000e12'::uuid, 2),
+                 ('00000000-0000-0000-0000-000000000e13'::uuid, 5)) as v(attempt_id, correct);
+update qz_attempts a set submitted_at = now(), score = v.score, is_late = v.late
+  from (values ('00000000-0000-0000-0000-000000000e10'::uuid, 3, false),
+               ('00000000-0000-0000-0000-000000000e11'::uuid, 3, false),
+               ('00000000-0000-0000-0000-000000000e12'::uuid, 2, false),
+               ('00000000-0000-0000-0000-000000000e13'::uuid, 0, true)) as v(id, score, late)
  where a.id = v.id;
 
--- c11 응시: P 모두 정답(1)으로 제출
+-- c11 응시: P 모두 정답(1)으로 60초 만에 제출
 insert into qz_attempts (id, contest_id, player_id, started_at, question_order, choice_orders)
   select '00000000-0000-0000-0000-000000000e15', '00000000-0000-0000-0000-000000000c11', '00000000-0000-0000-0000-0000000000b1',
-         now() - interval '20 minutes', array_agg(id order by body), jsonb_object_agg(id::text, '[1,2,3,4]'::jsonb)
+         now() - interval '60 seconds', array_agg(id order by body), jsonb_object_agg(id::text, '[1,2,3,4]'::jsonb)
     from qz_questions where contest_id = '00000000-0000-0000-0000-000000000c11';
 insert into qz_responses (attempt_id, question_id, choice)
   select '00000000-0000-0000-0000-000000000e15', id, 1 from qz_questions where contest_id = '00000000-0000-0000-0000-000000000c11';
-update qz_attempts set submitted_at = started_at + interval '60 seconds', score = 5
+update qz_attempts set submitted_at = now(), score = 5, is_late = false
  where id = '00000000-0000-0000-0000-000000000e15';
 
 -- 응시자 P: 내 답안

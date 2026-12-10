@@ -46,3 +46,13 @@
   - 일반 사용자 경로 없음: `authenticated`는 SELECT만, 직접 쓰기 3가지 모두 `42501`. 점수를 쓰는 함수는 점수를 인자로 받지 않음
   - 정상 제출·서버 채점에 영향 없음. 관리자 경로(점수 99로 제출 처리, 제출된 행 INSERT, 응시 DELETE)는 실제로 통과함
   - 코드 주석과 DESIGN F29의 「관리자 포함」과 어긋나므로 클로드 오류로 기록하고 고침
+
+## 고친 결과(2026-12-10 15:4x KST)
+
+- 1~4번을 `supabase/migrations/007_review_fixes.sql`로 고침. 시험 `supabase/tests/07_review_fixes.sql` 13개를 먼저 써서 11개가 실패하는 것을 보고 고침(증거 `docs/evidence/raw/E12-review-fixes-tdd.md`)
+  - 1번: 제출로 바뀔 때 점수·지각·제출 시각을 서버가 다시 셈과 맞는지 확인, 응시 DELETE 막음, INSERT는 미제출만
+  - 2번: 같은 문항 키가 대소문자만 달라 두 번 들어 있으면 「막힘」
+  - 3번: 선택지는 1차원 배열만(함수 검사와 check 제약)
+  - 4번: 모든 `qz_` 함수의 `search_path`를 `public, pg_temp`로
+- 01~06 시험, vitest 모두 통과. 06은 준비 단계만 새 잠금에 맞게 고침
+
