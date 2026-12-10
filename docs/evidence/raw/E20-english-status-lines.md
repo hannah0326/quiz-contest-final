@@ -16,3 +16,6 @@
 
 ## 다. 고침
 - 코드 고침이 아니므로 고친 커밋은 없음. 메모(always-korean-replies)에 「앱 알림에 답하는 한 줄」을 새는 곳으로 더 적음(다짐은 고침이 아님, 메모 no-overstated-fixes)
+
+## 덧붙임: 같은 날 다시 재발(과제 12 검토 지적 고침 중)
+5. 고친 코드를 커밋하기 직전 중간 안내: 「Now I'll commit the fixed code and the records separately.」(앱 알림이 아닌 보통 차례에서도 샘). 클로드가 보낸 직후 스스로 찾음. 메모 다짐만으로는 막히지 않고 있음
