@@ -47,6 +47,8 @@
 | 2026-12-11 01:07 | `superpowers:test-driven-development`(이 차례 앞에서 부른 스킬을 이어 따름, 새로 부르지 않음) | 검토 지적 고침을 시험 먼저 | `tests/unit/draft.test.ts` | — | RED 7개(1개는 이미 되던 동작) → GREEN 18/18, 전체 42/42 |
 | 2026-12-11 01:07 | Context7(MCP, `/vercel/next.js` v16) | 서버 액션 실행 시간을 페이지 `maxDuration`으로 정하는 법 확인 | (E21) | 「서버 액션은 페이지의 maxDuration을 따름」 | 그대로 적용, 빌드로 확인 |
 | 2026-12-11 01:07 | 사용자 터미널 탭(run_in_terminal) | 고치기 전·후 같은 재현 스크립트를 `git log -1`과 함께 실행 | `raw/E21-evidence-ai-draft.mjs` | 고친 뒤 첫 실행은 server-only를 맨 node가 못 찾아 멈춤 → 스크립트에 Next와 같은 연결을 넣음 | 출력 원문을 E21에 |
+| 2026-12-11 01:29 | Supabase MCP(`execute_sql`, 읽기만) | 사용자 화면 확인 뒤 AI 초안의 origin·승인 상태를 DB에서 대조 | `raw/E23-task12-user-check.md` | AI 초안 3개 origin='ai', 2개 승인, 「가장」 문항은 판단 기준 비어 미승인 | 화면 결과와 같음 |
+| 2026-12-11 01:29 | `task-report`(커스텀 명령어, Skill 도구로 부름. 인자 12) | 과제 12 5항목 보고. 체크 항목마다 실제 확인 여부를 가려 씀 | (대화 보고) | 12-1~12-4 확인, 12-5 커밋은 사용자 지시 기다림 | 형식 그대로 따름 |
 
 ## 아직 쓰지 않은 것(2026-12-10 17:10 기준)
 

@@ -19,3 +19,4 @@
 
 ## 덧붙임: 같은 날 다시 재발(과제 12 검토 지적 고침 중)
 5. 고친 코드를 커밋하기 직전 중간 안내: 「Now I'll commit the fixed code and the records separately.」(앱 알림이 아닌 보통 차례에서도 샘). 클로드가 보낸 직후 스스로 찾음. 메모 다짐만으로는 막히지 않고 있음
+6. 과제 12 보고 명령을 부르기 직전 중간 안내: 「Now writing the task 12 report through the custom command.」 사용자가 아직 지적하기 전에 클로드가 보고 차례에서 스스로 찾음
