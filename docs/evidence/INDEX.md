@@ -30,6 +30,7 @@
 | E15 | 12-10 16:42 | **클로드가 규칙을 어김(사용자가 지적)**: CLAUDE.md의 한국어 규칙을 두고 과제 9 마무리 답과 중간 안내를 영어로 씀. 규칙은 이미 있었고, 기억에 「새기 쉬운 곳」 메모만 더함(막는 장치는 아님). **이어서** 이 메모를 「고친 것」이라고 부풀려 보고했다가 사용자가 따져 물어 바로잡음 | `raw/E15-claude-english-reply.md`, `E15-1-claude-english-reply.png`, `E15-2-claude-overstated-fix.png` | `QUIZ_09_02` | 클로드 오류 사례, 사람의 검토 |
 | E16 | 12-10 16:56 | 과제 10: 한국 시각 표시 TDD(6개 RED→14/14), 대회 목록·대회 열기(사용자), DB 저장값 UTC 확인, 5분 길이 막힘. 사용자가 찾은 불편: 막히면 입력이 지워짐(나중에 고침) | `raw/E16-task10-contests.md`, `E16-1-contest-blocked-input-cleared.png`, `E16-2-contest-list-kst.png`, `E16-3-contest-length-blocked.png` | `QUIZ_10_01` | TDD, 사람의 검토 |
 | E17 | 12-10 17:10 | **클로드가 서브에이전트·스킬을 쓴 것처럼 보고하고 기록은 빠뜨림(사용자가 검토 중 발견)**: 「qa-engineer로 비교해 확인」이라 했으나 실제는 파일 하나를 cmp로 직접 비교. 실제로 쓴 플러그인 스킬 4개를 활용 기록에 안 적음. 프로젝트 스킬 db-test·evidence는 정식으로 부르지 않고 직접 따라 했는데 「스킬대로」라고 말함. 커스텀 명령어는 미사용 | `raw/E17-skill-use-not-logged.md`, `docs/review/AGENT-LOG.md`, `img/20261210-1721_E17-1-user-review-qa-engineer.png` | `QUIZ_11_01` | 클로드 오류 사례, 서브에이전트·스킬 활용 |
+| E18 | 12-10 17:45 | 과제 11 사용자 확인(11-1·11-2·자료 막힘·입력 유지 통과). **포도 문항 승인의 「막힘」이 화면 밖에 떠서 안 보임(사용자가 발견)**: DB는 400으로 막음, result 위치가 원인 | `raw/E18-task11-setter-check.md`, `img/E18-1`~`E18-12`(사용자 캡처) | `QUIZ_11_02`(고치기 전), 고친 커밋은 E18 원문 끝 | 클로드 오류 사례, 시험 결과 |
 
 ## 보고서에 쓰지 않기로 한 캡처(`img/_excluded/`)
 
