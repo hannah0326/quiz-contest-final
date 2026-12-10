@@ -4,7 +4,7 @@
 - 검토자: security-reviewer 서브에이전트(읽기 전용, 도구 Read·Grep·Glob). 만든 대화와 맥락을 분리해 검토함
 - 맡긴 날: 2026-12-10 17:13 KST, 결과 받은 날: 2026-12-10 17:12 KST
 - 대상: proxy.ts, lib/supabase/*, app/actions/*, app/auth/callback, app/login, app/onboarding, app/page.tsx, app/contests/*
-- 아래는 리뷰어 보고를 본 대화가 옮겨 적은 것임. 사용자 결정 전이라 고친 것은 없음
+- 아래는 리뷰어 보고를 본 대화가 옮겨 적은 것임. 1·2번은 2026-12-11 사용자 결정으로 고침(끝의 「사용자 결정」)
 
 ## 요약
 
@@ -34,6 +34,17 @@
 - 배포(Vercel)가 x-forwarded-host를 어떻게 다루는지
 - 응시자 화면·AI 초안 코드(아직 없음). AI 코드에는 server-only가 있어야 함
 
-## 사용자 결정
+## 사용자 결정(1·2번 2026-12-11 00:2x KST, 3·4·5번 2026-12-11 01:0x KST)
 
-(결정 전)
+| 번호 | 결정 | 근거·처리 |
+|---|---|---|
+| 1 | 고침 | `lib/site-url.ts`의 `siteUrl()`: SITE_URL → Vercel 운영 주소(VERCEL_PROJECT_PRODUCTION_URL, Vercel 문서로 확인) → localhost:3000. `app/actions/auth.ts`, `app/auth/callback/route.ts`가 헤더 대신 이 값을 씀 |
+| 2 | 고침 | `lib/login-error.ts`: `/login?error=코드`만 받아 정해 둔 문구로 바꿈. 주소에 넣은 글은 보이지 않음 |
+| 3 | 받아들이지 않음 | 실제 권한은 매 요청 DB `auth.uid()`와 RLS가 판단하고, 화면 분기(is_owner)도 DB 응답이라 토큰이 만료 전까지 남아도 피해가 작음 |
+| 4 | 받아들이지 않음 | 잘못된 인자는 DB 함수가 uuid 캐스팅·개수·범위 검사로 막고, 「막힘」이 아닌 오류는 일반 문구로 바꿔 내부 정보가 새지 않음 |
+| 5 | 과제 12에서 처리 | AI 초안은 서버에서 만들고 origin='ai'는 서버 코드만 정함 |
+
+## 대시보드 확인(2026-12-10 18:1x KST, 사용자 캡처)
+
+- Supabase Authentication → URL Configuration → Redirect URLs: **비어 있음(No Redirect URLs)**. 넓은 와일드카드가 없으므로 지적 1번의 「인증 code가 외부 사이트로 가는」 경로는 지금 열려 있지 않음
+- 과제 14(배포) 때 할 일: Vercel 주소를 와일드카드 없이 정확히 추가함(예: `https://<배포 주소>/auth/callback`). `*`나 `https://*.vercel.app` 같은 넓은 값은 넣지 않음

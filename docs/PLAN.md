@@ -52,11 +52,11 @@
 
 클로드는 대시보드에 값을 넣지 않음. 사용자가 하고 끝났다고 알려 주면 다음으로 감.
 
-- [ ] **0-1.** Supabase에 이 과제 전용 새 프로젝트를 만듦
-- [ ] **0-2.** Authentication → Providers에서 GitHub를 켬(깃허브 OAuth 앱의 Client ID·Secret은 사용자가 입력). Email 공급자와 그 안의 「Confirm email」은 켜 둠. **「Allow new users to sign up」도 켜 둠**(끄면 깃허브 첫 로그인까지 막힘, DESIGN 6절)
-- [ ] **0-3.** 이 저장소의 클로드 설정에 Supabase MCP를 이 프로젝트로 연결함
-- [ ] **0-4.** 저장소 맨 위 `.env`에(`.env.local`은 만들지 않음. 값이 겹치면 `.env.local`이 이김) `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `NEXT_PUBLIC_SUBMITTER`를 넣음
-- [ ] **0-5.** 확인: 클로드가 Supabase MCP로 테이블 목록을 불러 빈 목록이 나옴
+- [x] **0-1.** Supabase에 이 과제 전용 새 프로젝트를 만듦
+- [x] **0-2.** Authentication → Providers에서 GitHub를 켬(깃허브 OAuth 앱의 Client ID·Secret은 사용자가 입력). Email 공급자와 그 안의 「Confirm email」은 켜 둠. **「Allow new users to sign up」도 켜 둠**(끄면 깃허브 첫 로그인까지 막힘, DESIGN 6절)
+- [x] **0-3.** 이 저장소의 클로드 설정에 Supabase MCP를 이 프로젝트로 연결함
+- [x] **0-4.** 저장소 맨 위 `.env`에(`.env.local`은 만들지 않음. 값이 겹치면 `.env.local`이 이김) `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `NEXT_PUBLIC_SUBMITTER`를 넣음
+- [x] **0-5.** 확인: 클로드가 Supabase MCP로 테이블 목록을 불러 빈 목록이 나옴 (019b14b, QUIZ_00_04)
 
 ### 과제 1: Next.js 뼈대와 화면 아래쪽 표시
 
@@ -68,11 +68,11 @@
 **인터페이스:**
 - 만듦: `shortSha(sha: string | undefined): string` → 앞 7자리, 없으면 `'local'`
 
-- [ ] **1-1.** 시험 작성: `shortSha('0123456789abcdef') === '0123456'`, `shortSha(undefined) === 'local'`, `shortSha('') === 'local'`
-- [ ] **1-2.** `npm test` → 실패 확인(`shortSha` 없음)
-- [ ] **1-3.** `lib/footer.ts` 구현. `app/layout.tsx`의 `<footer>`에 `<span data-testid="build-sha">{shortSha(process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA)}</span>`와 `<span data-testid="submitter">{process.env.NEXT_PUBLIC_SUBMITTER}</span>`를 나란히 둠
-- [ ] **1-4.** `npm test` 통과, `npm run build` 성공
-- [ ] **1-5.** 커밋(사용자에게 물음): `feat: Next.js 뼈대와 커밋 번호·제출자 표시`
+- [x] **1-1.** 시험 작성: `shortSha('0123456789abcdef') === '0123456'`, `shortSha(undefined) === 'local'`, `shortSha('') === 'local'`
+- [x] **1-2.** `npm test` → 실패 확인(`shortSha` 없음)
+- [x] **1-3.** `lib/footer.ts` 구현. `app/layout.tsx`의 `<footer>`에 `<span data-testid="build-sha">{shortSha(process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA)}</span>`와 `<span data-testid="submitter">{process.env.NEXT_PUBLIC_SUBMITTER}</span>`를 나란히 둠
+- [x] **1-4.** `npm test` 통과, `npm run build` 성공
+- [x] **1-5.** 커밋(사용자에게 물음): `feat: Next.js 뼈대와 커밋 번호·제출자 표시` (9f0728f, QUIZ_01_01)
 
 ### 과제 2: 한국 시각 입력 해석
 
@@ -81,15 +81,15 @@
 **인터페이스:**
 - 만듦: `parseKstInput(value: string): string | null` → ISO 8601 UTC 문자열, 형식이 틀리면 `null`
 
-- [ ] **2-1.** 시험 작성
+- [x] **2-1.** 시험 작성
   - `parseKstInput('2026-12-15T09:00') === '2026-12-15T00:00:00.000Z'`
   - `parseKstInput('2026-12-15T09:00:00+09:00') === '2026-12-15T00:00:00.000Z'`
   - `parseKstInput('2026-12-15T00:00:00Z') === '2026-12-15T00:00:00.000Z'`
   - `parseKstInput('') === null`, `parseKstInput('내일') === null`
-- [ ] **2-2.** 실행해 실패 확인
-- [ ] **2-3.** 구현: 오프셋(`Z`, `±hh:mm`)이 없으면 `+09:00`을 붙여 `Date`로 읽음. 서버의 시간대 설정에 기대지 않음
-- [ ] **2-4.** `npm test` 통과
-- [ ] **2-5.** 커밋: `feat: 시각 칸을 한국 시각으로 해석`
+- [x] **2-2.** 실행해 실패 확인
+- [x] **2-3.** 구현: 오프셋(`Z`, `±hh:mm`)이 없으면 `+09:00`을 붙여 `Date`로 읽음. 서버의 시간대 설정에 기대지 않음
+- [x] **2-4.** `npm test` 통과
+- [x] **2-5.** 커밋: `feat: 시각 칸을 한국 시각으로 해석` (89ee183, QUIZ_02_01)
 
 ### 과제 3: 테이블, 제약, RLS, 권한
 
@@ -106,16 +106,16 @@
   - `qz_responses` PK (`attempt_id`, `question_id`), `choice between 1 and 4`
 - 만듦: `qz_test_seed()` → 시험용 사용자 4명(출제자 A·B, 응시자 P·Q, id 고정)과 출제자 A의 진행 중 대회 1개(승인 문항 5개, 자료 포함)를 넣음. 고정 id는 파일 맨 위 주석에 적음
 
-- [ ] **3-1.** 시험 작성 `01_tables_rls.sql`
+- [x] **3-1.** 시험 작성 `01_tables_rls.sql`
   - 모든 `qz_` 테이블의 RLS가 켜짐(`tests_rls_enabled`)
   - `anon`: `qz_contests` 읽기 가능, 나머지 5개 테이블 읽기는 `42501` 또는 빈 결과
   - `authenticated`(응시자 P): `qz_questions`, `qz_contest_sources` 읽기 빈 결과, 남의 `qz_attempts`·`qz_responses` 빈 결과
   - `authenticated`: 6개 테이블 모두 INSERT·UPDATE·DELETE가 `42501`(테이블 권한 없음)
   - 출제자 A: 자기 대회의 `qz_questions`, `qz_contest_sources`는 읽힘, 출제자 B는 빈 결과
-- [ ] **3-2.** Supabase MCP로 시험 실행 → 실패(테이블 없음)
-- [ ] **3-3.** `001_tables.sql` 작성. RLS 켜기, DESIGN 3.2절 읽기 정책만 만들기, `anon`·`authenticated`의 테이블 권한을 모두 거둔 뒤 필요한 `select`만 다시 줌. Supabase MCP의 마이그레이션 적용으로 반영
-- [ ] **3-4.** 시험 다시 실행 → 모두 `ok`
-- [ ] **3-5.** 커밋: `feat: 퀴즈 테이블과 RLS 기본 차단`
+- [x] **3-2.** Supabase MCP로 시험 실행 → 실패(테이블 없음)
+- [x] **3-3.** `001_tables.sql` 작성. RLS 켜기, DESIGN 3.2절 읽기 정책만 만들기, `anon`·`authenticated`의 테이블 권한을 모두 거둔 뒤 필요한 `select`만 다시 줌. Supabase MCP의 마이그레이션 적용으로 반영
+- [x] **3-4.** 시험 다시 실행 → 모두 `ok`
+- [x] **3-5.** 커밋: `feat: 퀴즈 테이블과 RLS 기본 차단` (ffb09ea, QUIZ_03_01)
 
 ### 과제 4: 역할 선택과 역할 잠금
 
@@ -126,16 +126,16 @@
 - 만듦: 트리거 `qz_profiles_lock` → `role` 변경을 항상 막음
 - 만듦: 함수 공통 규칙(이후 모든 마이그레이션에 적용): `security definer`, `set search_path = public`, 만든 뒤 `revoke execute ... from public, anon`, `grant execute ... to authenticated`
 
-- [ ] **4-1.** 시험 작성
+- [x] **4-1.** 시험 작성
   - 프로필 없는 사용자가 `qz_choose_role('player', '응시자X')` → 행 1개, `role = 'player'`
   - 같은 사용자가 다시 부름 → `막힘%`
   - `p_role = 'admin'` → `막힘%`, 빈 이름 → `막힘%`
   - `postgres`로 `update qz_profiles set role = 'setter'` → 트리거 오류
   - `anon`이 부름 → `42501`
-- [ ] **4-2.** 실행해 실패 확인
-- [ ] **4-3.** 구현 후 적용
-- [ ] **4-4.** 시험 통과
-- [ ] **4-5.** 커밋: `feat: 역할은 한 번만 정하고 바꿀 수 없게 함`
+- [x] **4-2.** 실행해 실패 확인
+- [x] **4-3.** 구현 후 적용
+- [x] **4-4.** 시험 통과
+- [x] **4-5.** 커밋: `feat: 역할은 한 번만 정하고 바꿀 수 없게 함` (aeaa789, QUIZ_04_01)
 
 ### 과제 5: 대회 개최, 자료, 시작 뒤 잠금
 
@@ -147,15 +147,15 @@
 - 만듦: `qz_save_source(p_contest_id uuid, p_source_text text) returns void` → `qz_contest_sources`에 넣거나 고침
 - 만듦: 트리거 `qz_contests_lock`(OLD.`starts_at <= now()`면 고침·삭제 막음), `qz_sources_lock`(대회가 시작했으면 막음)
 
-- [ ] **5-1.** 시험 작성
+- [x] **5-1.** 시험 작성
   - 출제자: 지금+1시간 시작, 길이 6분 → id 반환. 길이 5분 59초 → `막힘%`. 24시간 1초 → `막힘%`. 과거 시작 → `막힘%`. 빈 제목 → `막힘%`
   - 응시자가 개최 → `막힘%`
   - 출제자 B가 A의 대회를 고침·자료 저장 → `막힘%`
   - 시작한 대회(시드)의 시각 고침·자료 저장 → `막힘%`
-- [ ] **5-2.** 실행해 실패 확인
-- [ ] **5-3.** 구현 후 적용
-- [ ] **5-4.** 시험 통과(과제 3·4 시험도 다시 통과)
-- [ ] **5-5.** 커밋: `feat: 대회 개최와 시작 뒤 잠금`
+- [x] **5-2.** 실행해 실패 확인
+- [x] **5-3.** 구현 후 적용
+- [x] **5-4.** 시험 통과(과제 3·4 시험도 다시 통과)
+- [x] **5-5.** 커밋: `feat: 대회 개최와 시작 뒤 잠금` (91aae13, QUIZ_05_01)
 
 ### 과제 6: 문항 저장과 승인 규칙
 
@@ -171,7 +171,7 @@
 - 근거 비교 규칙: `regexp_replace(trim(x), '\s+', ' ', 'g')`로 자료와 근거를 둘 다 정리한 뒤 `position(근거 in 자료) > 0`
 - 최상급 검사 대상: 본문과 선택지 4개
 
-- [ ] **6-1.** 시험 작성
+- [x] **6-1.** 시험 작성
   - 정상 초안 승인 → `approved = true`
   - 본문에 「가장」, 기준 비어 있음 → `막힘%`. 기준 채우면 승인됨
   - `t_superlative_in_choice`: 선택지에만 「최초」, 기준 비어 있음 → `막힘%`
@@ -184,10 +184,10 @@
   - 이미 승인한 문항을 다시 승인 → `막힘%`
   - 출제자 B가 A의 대회에 저장·승인 → `막힘%`
   - 시작한 대회에서 저장·승인·승인 취소·삭제 → `막힘%`
-- [ ] **6-2.** 실행해 실패 확인
-- [ ] **6-3.** 구현 후 적용
-- [ ] **6-4.** 시험 통과
-- [ ] **6-5.** 커밋: `feat: 문항 초안 저장과 승인 규칙`
+- [x] **6-2.** 실행해 실패 확인
+- [x] **6-3.** 구현 후 적용
+- [x] **6-4.** 시험 통과
+- [x] **6-5.** 커밋: `feat: 문항 초안 저장과 승인 규칙` (4e890b9, QUIZ_06_01)
 
 ### 과제 7: 응시 시작, 문항 조회, 제출, 화면 이탈
 
@@ -208,7 +208,7 @@
 - 만듦: 트리거 `qz_attempts_lock` → `started_at`, `contest_id`, `player_id` 변경 막음, `submitted_at`은 null에서 값으로 한 번만, `score`는 `submitted_at`을 정하는 같은 변경에서만
 - 만듦: 트리거 `qz_responses_lock` → 응시가 제출된 뒤에는 넣기·고치기·지우기 막음
 
-- [ ] **7-1.** 시험 작성
+- [x] **7-1.** 시험 작성
   - 응시자 P가 진행 중 대회에 시작 → id 반환, `question_order` 길이 = 승인 문항 수
   - `t_start_twice`: 다시 시작 → `막힘%`
   - 시작 전 대회, 끝난 대회, 승인 문항 4개 대회, 21개 대회 → `막힘%`(21개는 `postgres`로 직접 넣어 만듦)
@@ -223,10 +223,10 @@
   - `t_submit_bad_choice`: 선택지 5 또는 다른 대회 문항 id → `막힘%`
   - `qz_record_leave` 두 번 → 2. 제출 뒤 부르면 `막힘%`
   - 응시자가 `update qz_attempts set score = 99` → `42501`
-- [ ] **7-2.** 실행해 실패 확인
-- [ ] **7-3.** 구현 후 적용. 섞기는 `order by random()`으로 함
-- [ ] **7-4.** 시험 통과(앞 시험도 모두 다시 통과)
-- [ ] **7-5.** 커밋: `feat: 응시 시작·제출·화면 이탈 기록`
+- [x] **7-2.** 실행해 실패 확인
+- [x] **7-3.** 구현 후 적용. 섞기는 `order by random()`으로 함
+- [x] **7-4.** 시험 통과(앞 시험도 모두 다시 통과)
+- [x] **7-5.** 커밋: `feat: 응시 시작·제출·화면 이탈 기록` (93ea6fd, QUIZ_07_01)
 
 ### 과제 8: 내 답안, 순위표, 응시 목록
 
@@ -242,7 +242,7 @@
 - 만듦: `qz_attempt_list(p_contest_id uuid) returns table(name text, started_at timestamptz, submitted_at timestamptz, is_late boolean, leave_count int)`
 - 만듦: `qz_contest_view(p_contest_id uuid) returns jsonb` → 대회 화면용. `anon`에도 실행 권한. 누구에게나(외부인 포함) `id, title, starts_at, ends_at, setter_name`. 출제자 본인에게만 `source_text`와 문항 전체(정답 포함)
 
-- [ ] **8-1.** 시험 작성
+- [x] **8-1.** 시험 작성
   - 공개 전 `qz_my_answers`: `revealed = false`, 모든 행의 `correct_choice_text`가 null
   - 대회를 `ends_at < now() - 5분`으로 옮긴 뒤: `revealed = true`, 정답이 채워짐
   - 다른 응시자 Q가 부르면 자기 응시가 없으므로 null 또는 `막힘%`
@@ -251,10 +251,10 @@
   - `qz_attempt_list`: 출제자 A → 행이 있고 `leave_count` 맞음. 출제자 B, 응시자 P, `anon` → `막힘%` 또는 `42501`
   - `qz_contest_view`를 응시자 P로 부름 → JSON에 `correct_choice`, `source_text` 없음
   - `qz_contest_view`를 `anon`(sub 비움)으로 부름 → 제목은 있고 `correct_choice`, `source_text`, `questions` 없음, `is_owner = false`
-- [ ] **8-2.** 실행해 실패 확인
-- [ ] **8-3.** 구현 후 적용. 걸린 시간은 `floor(extract(epoch from submitted_at - started_at))::int`, 순위는 `rank() over (order by score desc, elapsed asc)`
-- [ ] **8-4.** 시험 통과
-- [ ] **8-5.** 커밋: `feat: 내 답안·순위표·응시 목록`
+- [x] **8-2.** 실행해 실패 확인
+- [x] **8-3.** 구현 후 적용. 걸린 시간은 `floor(extract(epoch from submitted_at - started_at))::int`, 순위는 `rank() over (order by score desc, elapsed asc)`
+- [x] **8-4.** 시험 통과
+- [x] **8-5.** 커밋: `feat: 내 답안·순위표·응시 목록` (71a3e88, QUIZ_08_01)
 
 ### 과제 9: Supabase 연결, 로그인, 역할 선택 화면
 
@@ -269,11 +269,11 @@
 - `proxy.ts`: 세션 새로 고침. 로그인했는데 역할이 없으면 `/onboarding`으로 보냄. 공식 문서대로 쿠키와 캐시 헤더를 응답에 복사함
 - 서버 액션: `signInWithPassword(form)`, `signInWithGithub()`(돌아올 주소 = 요청한 사이트 주소 + `/auth/callback`), `signOut()`, `chooseRole(form)`
 
-- [ ] **9-1.** `npm run dev`로 띄우고 `/`와 `/login`에 표지 `login-email`, `login-password`, `login-submit`, `login-github`이 보이는지 공고 2.6.11항 점검 코드로 확인
-- [ ] **9-2.** 채점용과 별개인 시험용 계정(대시보드에서 직접 만듦)으로 로그인 → `logout` 보임. 역할 없는 계정은 `/onboarding`으로 감
-- [ ] **9-3.** `login-github` 누름 → `github.com` 인증 화면으로 감(Playwright MCP로 확인하고 대화 화면 남김)
-- [ ] **9-4.** 브라우저 번들에 `OPENROUTER_API_KEY`가 없는지 `npm run build` 뒤 `.next/static` 검색으로 확인
-- [ ] **9-5.** 커밋: `feat: 깃허브·이메일 로그인과 역할 선택`
+- [x] **9-1.** `npm run dev`로 띄우고 `/`와 `/login`에 표지 `login-email`, `login-password`, `login-submit`, `login-github`이 보이는지 공고 2.6.11항 점검 코드로 확인
+- [x] **9-2.** 채점용과 별개인 시험용 계정(대시보드에서 직접 만듦)으로 로그인 → `logout` 보임. 역할 없는 계정은 `/onboarding`으로 감
+- [x] **9-3.** `login-github` 누름 → `github.com` 인증 화면으로 감(Playwright MCP로 확인하고 대화 화면 남김) (2026-12-11 체크하며 적음: Playwright MCP가 아니라 앱 안 브라우저로 github.com 이동만 확인함. 사용자가 깃허브 로그인을 끝까지 해 봄(E13). 배포 앱 Playwright 시험은 과제 14)
+- [x] **9-4.** 브라우저 번들에 `OPENROUTER_API_KEY`가 없는지 `npm run build` 뒤 `.next/static` 검색으로 확인 (2026-12-11 체크하며 적음: 키 값은 읽지 않고 변수 이름(OPENROUTER, sb_secret, service_role)으로 검색해 0건)
+- [x] **9-5.** 커밋: `feat: 깃허브·이메일 로그인과 역할 선택` (bf95b9d 고치기 전 → a637b05 고침, QUIZ_09_02)
 
 ### 과제 10: 첫 화면 대회 목록과 대회 개최 화면
 
@@ -283,10 +283,10 @@
 - 서버 액션 `createContest(form) → { result: string; id?: string }`: `parseKstInput`(과제 2)로 바꾼 뒤 `qz_create_contest` 호출. DB 오류 메시지를 그대로 `result`에 보여 줌
 - 목록은 `qz_contests`를 `starts_at` 내림차순으로 **제한 없이** 읽음. 각 항목에 `contest-link`, 상태(시작 전/진행 중/끝남)
 
-- [ ] **10-1.** 표지 확인: `/`에 `contest-link`, 출제자에게 `contest-new`. `/contests/new`에 `contest-title`, `contest-starts`(`type="datetime-local"`), `contest-ends`, `contest-save`, `result`
-- [ ] **10-2.** 시각 칸에 `2026-12-15T09:00`을 넣고 저장 → 대회 화면에 「2026-12-15 09:00」(한국 시각)으로 보임
-- [ ] **10-3.** 길이 5분 → `result`가 「막힘」으로 시작함
-- [ ] **10-4.** 커밋: `feat: 대회 목록과 개최 화면`
+- [x] **10-1.** 표지 확인: `/`에 `contest-link`, 출제자에게 `contest-new`. `/contests/new`에 `contest-title`, `contest-starts`(`type="datetime-local"`), `contest-ends`, `contest-save`, `result`
+- [x] **10-2.** 시각 칸에 `2026-12-15T09:00`을 넣고 저장 → 대회 화면에 「2026-12-15 09:00」(한국 시각)으로 보임
+- [x] **10-3.** 길이 5분 → `result`가 「막힘」으로 시작함
+- [x] **10-4.** 커밋: `feat: 대회 목록과 개최 화면` (024df22, QUIZ_10_01)
 
 ### 과제 11: 대회 화면(출제자): 자료, 문항, 초안 카드, 응시 목록
 
