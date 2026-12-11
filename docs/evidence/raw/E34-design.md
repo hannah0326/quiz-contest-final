@@ -44,3 +44,4 @@
 - 화면: 첫 화면(출제자), 출제자 대회 화면·문항 카드, 순위표 + 응시 화면 견본(DB 변경 없음)
 - 캡처: `img/E34-12~15`
 - 확인 중 발견: 대회1(63a3a1e9…)에 AI 초안 3개가 2026-12-12 01:25:40~42 KST에 더해짐(origin ai, 승인 안 됨). 클로드는 그 시각 배포 앱 첫 화면만 봄. 지우지 않고 사용자에게 알림
+- 2차 배포 반영(main 44142a2..fddc027): 첫 화면 build-sha `fddc027`, submitter `1951 신한나`, contest-link 4개, 제목 글꼴 IBM Plex Sans KR 받아짐, result 칸 없음. Playwright 창의 외부인 탭이 닫혀 있어 출제자로 로그인된 탭에서 확인함. 캡처 `img/E34-16-v2-deployed-home-setter.png`
