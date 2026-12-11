@@ -38,6 +38,11 @@ export function rpcErrorText(error: { message: string; code?: string }, fail: st
   return `실패: ${fail}`;
 }
 
+// 응시 목록 화면: 외부인은 qz_attempt_list 실행 권한이 없어 권한 오류가 나므로, 그 전에 「막힘」을 보임(고침 2026-12-12 KST, E36)
+export function attemptListBlockText(me: { id: string } | null): string | null {
+  return me ? null : '막힘: 로그인한 출제자만 응시 목록을 볼 수 있음';
+}
+
 // 서버 액션이 던져도(네트워크 끊김 등) 화면이 결과를 남기게 대신할 값을 돌려줌(QA 리뷰 1 Q2·Q4)
 export async function runAction<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   try {

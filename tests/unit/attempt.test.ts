@@ -2,6 +2,7 @@
 // 과제 13 응시 화면의 순수 함수: 화면 이탈 중복 거르기, 서버 시각 기준 남은 시간, 안내·결과 문구
 import { describe, expect, it } from 'vitest';
 import {
+  attemptListBlockText,
   estimateServerNow,
   formatRemaining,
   isAlreadySubmitted,
@@ -113,5 +114,15 @@ describe('submittedNotice: 이미 낸 응시 화면의 result 문구', () => {
   it('제시간이면 「제출」, 지각이면 「지각」으로 시작', () => {
     expect(submittedNotice(false).startsWith('제출')).toBe(true);
     expect(submittedNotice(true).startsWith('지각')).toBe(true);
+  });
+});
+
+// 고침 2026-12-12 KST(E36): 외부인이 응시 목록 주소를 열면 「실패」가 아니라 「막힘」(공고 2.4절·2.6.6항)
+describe('attemptListBlockText', () => {
+  it('로그인하지 않았으면 「막힘」으로 시작하는 문구', () => {
+    expect(attemptListBlockText(null)).toBe('막힘: 로그인한 출제자만 응시 목록을 볼 수 있음');
+  });
+  it('로그인했으면 막지 않음(출제자인지는 DB 함수가 가림)', () => {
+    expect(attemptListBlockText({ id: 'u1' })).toBeNull();
   });
 });
