@@ -56,3 +56,21 @@ R04 | 시작한 대회5에 앞날 시각으로 qz_update_contest | 기대: 막�
 - 응시 중 화면(S09·S10·S12 공개 전, 표지 점검)과 출제자 쪽(S04, 응시 목록 leave-count) 통과
 - 남은 결정: 다의 1(새로 고침을 이탈로 셈), 2(`<main>` 2개)를 고칠지
 - 이번에 못 한 것: S11 지각 제출(다른 응시자 계정이 필요, E31에서 배포로 확인함), S15 실제 탭 전환 이탈(Playwright로 못 잼, E31에서 사용자 크롬으로 확인함)
+
+## 바. 고친 뒤(사용자 지시 「고쳐(증거 먼저)」, 03:03~03:14)
+- 증거 커밋 6f7bc26 뒤 시험 먼저: `tests/unit/attempt.test.ts`에 `leaveOnReturn` 5개 → `leaveOnReturn is not a function`으로 5개 실패(RED)
+- 고침: `lib/attempt.ts` `leaveOnReturn`, `AttemptForm.tsx`가 페이지를 내리는 중(beforeunload·pagehide)의 hidden은 세지 않고, 그 탭 sessionStorage에 적어 두었다가 다시 열 때 새로 고침이 아니면 1번 셈. 뒤로 가기 캐시(pageshow persisted)도 셈
+- 검사: vitest 74/74(8개 파일), tsc 0, eslint 0, `npm run build` 성공
+- 로컬 앱(고친 코드, 같은 Supabase)에서 시험용 대회6(03:13~03:28, id 79dd5084…), 응시자1(사용자가 앱 안 브라우저에서 로그인), 03:13:13 시작
+
+| 한 일 | navigation type | 화면 | DB leave_count | 기대 |
+|---|---|---|---|---|
+| 응시 시작 직후 | — | 0번 | — | 0 |
+| 새로 고침 2번(`location.reload()`) | reload | 0번 | 0 | 0(고침 전에는 2) |
+| 같은 탭에서 첫 화면으로 갔다가 응시 주소로 돌아옴 | navigate | 1번 | — | +1 |
+| 새 탭을 열어 앞으로 띄웠다가 응시 탭으로 돌아옴 | — | 2번 | 2 | +1 |
+
+- 캡처: `img/E38-12-local-fixed-leave2.jpg`(앱 안 브라우저, 「2번 벗어났습니다」)
+- 대회6 응시는 내지 않고 둠(마감 전 정리 대상)
+- 배포 앱에서는 아직 확인 안 함(배포 전)
+

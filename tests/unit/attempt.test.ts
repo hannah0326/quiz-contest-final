@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   attemptListBlockText,
+  leaveOnReturn,
   estimateServerNow,
   formatRemaining,
   isAlreadySubmitted,
@@ -124,5 +125,24 @@ describe('attemptListBlockText', () => {
   });
   it('로그인했으면 막지 않음(출제자인지는 DB 함수가 가림)', () => {
     expect(attemptListBlockText({ id: 'u1' })).toBeNull();
+  });
+});
+
+// 추가 2026-12-12 03:03 KST(E38): 새로 고침은 화면 이탈이 아님(공고 2.2절 8번 「다른 탭이나 창으로 옮겨 감」)
+describe('leaveOnReturn: 응시 화면을 내렸다가 다시 열었을 때 이탈로 셀지', () => {
+  it('내린 기록이 없으면(처음 열기) 세지 않음', () => {
+    expect(leaveOnReturn(false, 'navigate')).toBe(false);
+  });
+  it('새로 고침으로 다시 열었으면 세지 않음', () => {
+    expect(leaveOnReturn(true, 'reload')).toBe(false);
+  });
+  it('같은 탭에서 다른 주소로 갔다가 주소를 쳐서 돌아오면 셈', () => {
+    expect(leaveOnReturn(true, 'navigate')).toBe(true);
+  });
+  it('같은 탭에서 다른 주소로 갔다가 뒤로 가기로 돌아오면 셈', () => {
+    expect(leaveOnReturn(true, 'back_forward')).toBe(true);
+  });
+  it('어떻게 열었는지 모르면 세는 쪽으로 둠', () => {
+    expect(leaveOnReturn(true, undefined)).toBe(true);
   });
 });

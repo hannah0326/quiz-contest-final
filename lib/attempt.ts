@@ -9,6 +9,14 @@ export function isNewLeave(lastAt: number | null, nowMs: number): boolean {
   return lastAt === null || nowMs - lastAt >= LEAVE_WINDOW_MS;
 }
 
+// 고침 2026-12-12 03:03 KST(E38): 새로 고침·주소 이동으로 페이지를 내릴 때도 브라우저가 visibilitychange(hidden)를 보내
+// 새로 고침까지 이탈로 셌음. 이제 내리는 순간에는 세지 않고, 다시 열 때 새로 고침이 아니면 1번 셈
+// (공고 2.2절 8번: 다른 탭이나 창으로 옮겨 감. 같은 탭에서 다른 주소로 갔다 오는 것은 그대로 셈)
+// navType은 performance의 navigation 항목 type('navigate' | 'reload' | 'back_forward'), 모르면 undefined
+export function leaveOnReturn(unloaded: boolean, navType: string | undefined): boolean {
+  return unloaded && navType !== 'reload';
+}
+
 // 남은 시간(ms): DB가 준 마감 시각과 지금 DB 시각의 차이(공고 2.2절 5번 서버 시각 기준)
 // 고침 2026-12-11 03:41 KST(보안 리뷰 5 S1, QA 리뷰 1 Q5·Q6): Next 서버 시각 대신 DB 시각, 초 내림 대신 ms로 계산
 export function remainingMs(deadlineIso: string, serverNowMs: number): number {

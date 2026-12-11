@@ -12,6 +12,7 @@ import {
   formatRemaining,
   isAlreadySubmitted,
   isNewLeave,
+  leaveOnReturn,
   isPastDeadline,
   leaveMessage,
   remainingMs,
@@ -60,9 +61,13 @@ export function AttemptForm(props: {
   }, [deadline, serverNow]);
 
   // 화면 이탈: 탭 숨김(visibilitychange)과 창 포커스 잃음(blur). 1초 안에 함께 오면 1번만 셈
+  // 고침 2026-12-12 03:03 KST(E38): 페이지를 내리는 중(새로 고침·주소 이동)의 hidden은 세지 않음.
+  // 내린 사실을 이 탭의 sessionStorage에 적어 두고, 다시 열 때 새로 고침이 아니면 1번 셈(lib/attempt.ts leaveOnReturn)
   useEffect(() => {
+    const key = `qz-unloaded-${attemptId}`;
+    const unloading = { current: false };
     function onLeave() {
-      if (submittedRef.current) return;
+      if (submittedRef.current || unloading.current) return;
       const now = performance.now(); // 벽시계 대신(QA 리뷰 1 Q7)
       if (!isNewLeave(lastLeave.current, now)) return;
       lastLeave.current = now;
@@ -74,11 +79,34 @@ export function AttemptForm(props: {
     function onVisibility() {
       if (document.visibilityState === 'hidden') onLeave();
     }
+    function onUnload() {
+      if (submittedRef.current) return;
+      unloading.current = true;
+      sessionStorage.setItem(key, '1');
+    }
+    function onShow(e: PageTransitionEvent) {
+      // 뒤로 가기 캐시(bfcache)로 돌아오면 이 화면이 그대로 살아나므로 여기서 셈
+      unloading.current = false;
+      if (e.persisted && sessionStorage.getItem(key)) {
+        sessionStorage.removeItem(key);
+        onLeave();
+      }
+    }
+    const unloaded = sessionStorage.getItem(key) !== null;
+    sessionStorage.removeItem(key);
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (leaveOnReturn(unloaded, nav?.type)) onLeave();
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('blur', onLeave);
+    window.addEventListener('beforeunload', onUnload);
+    window.addEventListener('pagehide', onUnload);
+    window.addEventListener('pageshow', onShow);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', onLeave);
+      window.removeEventListener('beforeunload', onUnload);
+      window.removeEventListener('pagehide', onUnload);
+      window.removeEventListener('pageshow', onShow);
     };
   }, [attemptId]);
 
