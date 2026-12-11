@@ -25,5 +25,23 @@
 - 판단: 이 화면에서 result에 「막힘」을 보이는 쪽이 2.4절 세 번째 방식과 글자 그대로 맞고, 응시자가 같은 주소를 열 때(「막힘: 대회를 연 출제자만 응시 목록을 볼 수 있음」)와도 같은 모양임. 앞서 클로드가 제안한 「로그인 화면으로 보내기」 대신 이 방식으로 고침
 - 다른 로그인 전용 화면의 /login 보내기는 이번에 바꾸지 않음(사용자에게 알림)
 
-## 다. 고침
-- (고친 뒤 적음)
+## 다. 고침(2026-12-12 01:54 KST)
+- 고치기 전 증거 커밋: ba7639e(14-4 점검 결과), 73e679d(이 파일 가·나)
+- 시험 먼저: `tests/unit/attempt.test.ts`에 `attemptListBlockText` 2건 → RED(함수 없음)
+```
+    ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+     FAIL  tests/unit/attempt.test.ts > attemptListBlockText > 로그인하지 않았으면 「막힘」으로 시작하는 문구
+    TypeError: attemptListBlockText is not a function
+     FAIL  tests/unit/attempt.test.ts > attemptListBlockText > 로그인했으면 막지 않음(출제자인지는 DB 함수가 가림)
+```
+- 고침: `lib/attempt.ts` `attemptListBlockText(me)`(로그인 안 했으면 「막힘: 로그인한 출제자만 응시 목록을 볼 수 있음」), `app/contests/[id]/attempts/page.tsx`가 DB 함수를 부르기 전에 getMe로 확인해 그 문구를 result에 보임. 로그인한 사람의 출제자 확인은 그대로 DB 함수(qz_attempt_list)가 함. DB·권한은 바꾸지 않음
+- GREEN: attempt.test.ts 19/19, 전체 vitest 69/69, tsc 0, eslint 0(점검 코드 파일의 경고 1개도 고침), 빌드 성공
+- 표지: result가 1곳 늘어난 것 말고 HEAD와 같음
+- 로컬 확인(Playwright 외부인 탭): 대회4 응시 목록 → 「막힘: 로그인한 출제자만 응시 목록을 볼 수 있음」, 표지 result·build-sha·submitter, 틀린 id(not-a-uuid)도 같은 막힘, 순위표·첫 화면은 그대로(`img/E36-3-after-local-anon-attempts-blocked.png`)
+- 로컬 확인(앱 안 브라우저, 테스트출제자): 대회4 응시 목록 「응시자1 | 지각 | 5」, leave-count 5 그대로
+- 배포 확인: (main 반영 뒤 적음)
+
+## 함께 한 것: 내 답안 화면 디자인(디자인 3차)
+- `app/globals.css`에만 더함. 마크업·글·표지는 그대로. `my-answers`를 카드로, `my-score`를 크게, `my-answer-row`를 줄마다 상자로
+- 공고 2.6.7항(정답 공개 전 my-answer-row 안에 정답·맞고 틀림에 관한 글이나 ✓ 표시를 두지 말아야 함)을 지키려고 맞고 틀림에 따른 색·기호는 넣지 않음. 견본에서 `::before`·`::after` content none 확인, 틀린 줄도 같은 모양(`img/E36-4-my-answers-design-sample.jpg`, 실제 화면과 같은 마크업 견본, DB 변경 없음)
+- 실제 내 답안 화면은 배포 뒤 응시자1 탭에서 확인 예정
