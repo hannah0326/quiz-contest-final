@@ -39,9 +39,10 @@
 - 표지: result가 1곳 늘어난 것 말고 HEAD와 같음
 - 로컬 확인(Playwright 외부인 탭): 대회4 응시 목록 → 「막힘: 로그인한 출제자만 응시 목록을 볼 수 있음」, 표지 result·build-sha·submitter, 틀린 id(not-a-uuid)도 같은 막힘, 순위표·첫 화면은 그대로(`img/E36-3-after-local-anon-attempts-blocked.png`)
 - 로컬 확인(앱 안 브라우저, 테스트출제자): 대회4 응시 목록 「응시자1 | 지각 | 5」, leave-count 5 그대로
-- 배포 확인: (main 반영 뒤 적음)
+- 배포 확인(main fddc027..21c3d61, build-sha 21c3d61, Playwright MCP 3개 탭): 외부인 대회4 응시 목록·틀린 id 모두 「막힘: 로그인한 출제자만 응시 목록을 볼 수 있음」(`img/E36-5-deployed-anon-attempts-blocked.png`). 응시자1은 「막힘: 대회를 연 출제자만 응시 목록을 볼 수 있음」 그대로, 테스트출제자는 「응시자1 지각 5」 그대로
+- 표지 점검 재실행 24개 화면(외부인 8, 응시자1 10, 테스트출제자 6): ② 줄은 대회1 출제자 화면 question-unapprove(정상) 말고 모두 없음
 
 ## 함께 한 것: 내 답안 화면 디자인(디자인 3차)
 - `app/globals.css`에만 더함. 마크업·글·표지는 그대로. `my-answers`를 카드로, `my-score`를 크게, `my-answer-row`를 줄마다 상자로
 - 공고 2.6.7항(정답 공개 전 my-answer-row 안에 정답·맞고 틀림에 관한 글이나 ✓ 표시를 두지 말아야 함)을 지키려고 맞고 틀림에 따른 색·기호는 넣지 않음. 견본에서 `::before`·`::after` content none 확인, 틀린 줄도 같은 모양(`img/E36-4-my-answers-design-sample.jpg`, 실제 화면과 같은 마크업 견본, DB 변경 없음)
-- 실제 내 답안 화면은 배포 뒤 응시자1 탭에서 확인 예정
+- 배포 확인(응시자1, 대회4 내 답안): 카드(radius 12px), my-score 0, my-answer-row 5, my-choice 5, correct-choice 5(공개 뒤), ::before none(`img/E36-6-deployed-my-answers.png`)
