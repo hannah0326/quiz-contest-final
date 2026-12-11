@@ -1,4 +1,5 @@
 // 작성: 2026-12-11 02:32 KST
+// 고침 2026-12-12 03:25 KST(E40): 맨 바깥 main 태그를 div로 바꿈. app/layout.tsx가 이미 main이라 겹쳤음(보이는 main은 하나)
 // 응시 화면(과제 13). 새로 고치거나 다시 들어와도 같은 응시를 같은 순서로 이어 풂(공고 2.2절 4번, 순서는 DB에 저장됨)
 // 제한 시간이 지난 뒤 다시 들어와도 문항과 선택지를 보이고 제출할 수 있게 함(12/4판 2.2절 5번, DB가 지각으로 기록)
 import Link from 'next/link';
@@ -73,10 +74,10 @@ async function AttemptArea({ params }: { params: PageProps<'/contests/[id]/attem
 
 export default function AttemptPage({ params }: PageProps<'/contests/[id]/attempt'>) {
   return (
-    <main>
+    <div>
       <Suspense fallback={<p>불러오는 중</p>}>
         <AttemptArea params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }

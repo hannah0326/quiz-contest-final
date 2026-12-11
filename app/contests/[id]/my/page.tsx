@@ -1,4 +1,5 @@
 // 작성: 2026-12-11 02:32 KST
+// 고침 2026-12-12 03:25 KST(E40): 맨 바깥 main 태그를 div로 바꿈. app/layout.tsx가 이미 main이라 겹쳤음(보이는 main은 하나)
 // 내 답안 화면(과제 13, 공고 2.6.7항). 정답 공개 시각(종료+5분) 전에는 my-answer-row 안에 정답·맞고 틀림 글을 두지 않음
 // 정답은 DB 함수(qz_my_answers)가 공개 시각 뒤에만 돌려주므로 화면이 숨기는 것이 아님
 import Link from 'next/link';
@@ -65,10 +66,10 @@ async function MyArea({ params }: { params: PageProps<'/contests/[id]/my'>['para
 
 export default function MyAnswersPage({ params }: PageProps<'/contests/[id]/my'>) {
   return (
-    <main>
+    <div>
       <Suspense fallback={<p>불러오는 중</p>}>
         <MyArea params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }

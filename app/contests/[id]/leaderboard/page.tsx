@@ -1,4 +1,5 @@
 // 작성: 2026-12-11 02:32 KST
+// 고침 2026-12-12 03:25 KST(E40): 맨 바깥 main 태그를 div로 바꿈. app/layout.tsx가 이미 main이라 겹쳤음(보이는 main은 하나)
 // 순위표(과제 13, 공고 2.6.8항). 외부인도 봄(qz_leaderboard는 anon 허용). rank·score·elapsed 칸에는 숫자만 둠
 // 지각 제출과 아직 내지 않은 응시는 DB 함수가 빼고, 같은 점수·시간은 같은 순위(rank())
 import Link from 'next/link';
@@ -51,10 +52,10 @@ async function Board({ params }: { params: PageProps<'/contests/[id]/leaderboard
 
 export default function LeaderboardPage({ params }: PageProps<'/contests/[id]/leaderboard'>) {
   return (
-    <main>
+    <div>
       <Suspense fallback={<p>불러오는 중</p>}>
         <Board params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
