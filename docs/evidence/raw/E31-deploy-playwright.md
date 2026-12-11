@@ -64,3 +64,5 @@ Supabase MCP `execute_sql`로 만듦(대회3의 출제자·자료·승인 문항
 leaveCounts: ["5"]
 ```
 - DB `leave_count 5`와 같음(캡처 `img/E31-9-deployed-setter-leave-count.png`)
+
+- 대화 화면 캡처(사용자가 펼쳐 찍음): `img/E31-10-claude-playwright-setter-leave5.png`(browser_evaluate 출력 응시자1 … 지각 5, leaveCounts ["5"])
