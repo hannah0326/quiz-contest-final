@@ -381,6 +381,53 @@ ol li {
   margin: 2px 0;
 }
 
+/* 내 답안 화면(고침 2026-12-12 KST, 디자인 3차): 마크업·글은 그대로 두고 표지에 모양만 입힘.
+   공고 2.6.7항대로 정답 공개 전 my-answer-row에 맞고 틀림을 드러내지 않도록, 맞고 틀림에 따른 색·기호는 넣지 않음 */
+[data-testid='my-answers'] {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  margin: 14px 0;
+}
+
+[data-testid='my-answers'] > p:first-child {
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+[data-testid='my-score'] {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+[data-testid='my-answers'] ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+[data-testid='my-answer-row'] {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfe;
+  font-weight: 600;
+}
+
+[data-testid='my-answer-row']::marker {
+  color: var(--muted);
+}
+
+[data-testid='my-choice'],
+[data-testid='correct-choice'] {
+  font-weight: 500;
+}
+
 /* result 문구: 첫 낱말로 색을 나눔(lib/ui.ts toneOf). 문구가 고정된 화면은 기본 주황 */
 [data-testid='result'] {
   padding: 10px 14px;
