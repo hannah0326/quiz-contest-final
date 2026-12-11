@@ -40,3 +40,19 @@ leaderboard: main 2개, 겹침 1, sha bae5c31    (대회2 순위표)
 ```
 - 디자인 비교: 로컬 앱(앱 안 브라우저)에서 고치기 전·후 요소 위치를 재려 했으나, 창이 뒤에 숨어 있어 세 화면 모두 「불러오는 중」 상태로 재져 비교로 쓸 수 없음. 배포 뒤 `img/E40-before-*`와 같은 조건으로 다시 찍어 비교함
 - push: 클로드가 커밋과 push를 한 명령으로 보냈다가 자동 권한 검사에 막혀 커밋도 되지 않음. 커밋만 다시 함. push는 사용자 승인을 기다림
+- push: 사용자 승인(「푸시해」)으로 03:31 push, 03:32:33 배포 앱 build-sha 5a5180c 확인
+
+## 라. 배포 확인(Playwright 첫 탭 응시자1, 폭 1000, 고치기 전과 같은 조건)
+```
+attempt: main 1개, 겹침 0, sha 5a5180c, 표지 attempt-question,answer-choice,submit-answers,build-sha,submitter
+my: main 1개, 겹침 0, sha 5a5180c, 표지 my-answers,my-score,my-answer-row,my-choice,correct-choice,leaderboard-link,build-sha,submitter
+leaderboard: main 1개, 겹침 0, sha 5a5180c, 표지 leaderboard-row,rank,name,score,elapsed,build-sha,submitter
+```
+- 픽셀 비교(`img/E40-before-*` ↔ `img/E40-after-*`, 화면 크기 같음)
+```
+attempt     다른 줄 묶음 [188~199], [1721~1732]   다른 픽셀 712
+my          다른 줄 묶음 [981~992]                다른 픽셀 645
+leaderboard 다른 줄 묶음 [435~446]                다른 픽셀 645
+```
+- 다른 곳만 잘라 모은 그림 `img/E40-diff-only.png`: (1) 아래 빌드 번호 bae5c31 → 5a5180c, (2) 응시 화면 이탈 횟수 5 → 7(사이에 클로드가 로컬·배포에서 다른 주소로 갔다가 응시 화면으로 돌아와 설계대로 세짐). 그 밖의 배치·크기·색은 픽셀까지 같음 → 기능·디자인 영향 없음
+
