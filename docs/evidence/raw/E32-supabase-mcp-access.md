@@ -53,3 +53,7 @@ column  anon          SELECT  ends_at, id, starts_at, title
 ## 4. 대화 화면 캡처(공고 3.3절 4번, 사용자가 도구 결과를 펼쳐 찍어 붙임, 2026-12-12 00:56 KST에 정리)
 - 「Supabase MCP로 테이블과 그 접근 설정(RLS 정책과 테이블 권한)을 확인한 대화 화면」: `img/E32-3-claude-supabase-rls-policies.png`(1절 조회, 테이블마다 rls_on·policies·grants)
 - 「클로드에게 시켜 Supabase MCP로 그 접근 설정을 바꾼 대화 화면」: `img/E32-1-claude-supabase-apply-migration.png`(apply_migration 입력 revoke·grant, 출력 success true), `img/E32-2-claude-supabase-after-grants.png`(바뀐 뒤 조회 column anon SELECT ends_at, id, starts_at, title)
+
+## 5. DB 시험 01 고침(사용자 지시 「DB 시험 01 너말대로 수정할게」, 2026-12-12 01:00 KST)
+- 3번·11번의 대회 수를 공통 데이터의 대회 C1(`where id = '…c1'`)만 세도록 바꿈. 권한 검사 뜻은 그대로(외부인·응시자가 대회를 읽을 수 있는지)
+- 고치기 전 실패는 3절(커밋 45d57b4에 기록), 고친 뒤 01 다시 실행: ok 1~39(39/39)

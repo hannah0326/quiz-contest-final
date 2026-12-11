@@ -2,6 +2,7 @@
 -- 과제 3 시험: 테이블, RLS 기본 차단, 테이블 권한(DESIGN 3.1~3.2절)
 -- _fixtures.sql 뒤에 이어 붙여 실행함
 
+-- 고침 2026-12-12 KST(E32 3절): 대회 수는 공통 데이터의 대회 C1만 셈. 실제 DB의 시험 대회가 있어도 흔들리지 않게
 select plan(39);
 
 -- 구조
@@ -16,7 +17,7 @@ insert into tap_out(line) select is(
 
 -- 외부인(anon): 대회만 읽음
 set local role anon;
-insert into tap_out(line) select is((select count(*)::int from qz_contests), 1, '외부인은 대회 목록을 읽음');
+insert into tap_out(line) select is((select count(*)::int from qz_contests where id = '00000000-0000-0000-0000-0000000000c1'), 1, '외부인은 대회 목록을 읽음');
 insert into tap_out(line) select throws_ok('select * from qz_profiles', '42501', null, '외부인은 프로필을 못 읽음');
 insert into tap_out(line) select throws_ok('select * from qz_contest_sources', '42501', null, '외부인은 자료를 못 읽음');
 insert into tap_out(line) select throws_ok('select * from qz_questions', '42501', null, '외부인은 문항을 못 읽음');
@@ -31,7 +32,7 @@ insert into tap_out(line) select throws_ok(
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
 insert into tap_out(line) select is((select count(*)::int from qz_profiles), 1, '응시자는 자기 프로필만 읽음');
-insert into tap_out(line) select is((select count(*)::int from qz_contests), 1, '응시자는 대회 목록을 읽음');
+insert into tap_out(line) select is((select count(*)::int from qz_contests where id = '00000000-0000-0000-0000-0000000000c1'), 1, '응시자는 대회 목록을 읽음');
 insert into tap_out(line) select is((select count(*)::int from qz_questions), 0, '응시자는 문항(정답 포함)을 못 읽음');
 insert into tap_out(line) select is((select count(*)::int from qz_contest_sources), 0, '응시자는 자료를 못 읽음');
 insert into tap_out(line) select is((select count(*)::int from qz_attempts), 0, '응시자는 남의 응시를 못 읽음');
