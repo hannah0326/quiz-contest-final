@@ -1,17 +1,413 @@
 /* 작성: 2026-12-09 04:18 KST */
-/* 공통 스타일: 꾸밈은 최소로 둠 */
-body {
-  margin: 0 auto;
-  max-width: 960px;
-  padding: 16px;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+/* 공통 스타일 */
+/* 고침 2026-12-12 KST(과제 14 디자인): 아이들도 보기 쉬운 밝고 둥근 대회 느낌. 가독성과 영역 구분이 목적이며 문구·표지(data-testid)·동작은 그대로 둠 */
+
+:root {
+  --sky: #eaf6ff;
+  --sky-deep: #cfe8ff;
+  --sun: #ffd84d;
+  --sun-deep: #f5b800;
+  --blue: #2f7ce0;
+  --blue-dark: #1d5fb8;
+  --ink: #253046;
+  --muted: #5d6b82;
+  --card: #ffffff;
+  --line: #d7e3f2;
+  --radius: 18px;
+  --shadow: 0 4px 0 rgba(47, 124, 224, 0.12), 0 8px 20px rgba(37, 48, 70, 0.06);
+  --ok: #1f9d55;
+  --ok-bg: #e3f8ec;
+  --late: #7a4fd6;
+  --late-bg: #efe8ff;
+  --block: #b86a00;
+  --block-bg: #fff3d6;
+  --fail: #d33a3a;
+  --fail-bg: #ffe5e5;
+  --info-bg: #e6f2ff;
 }
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 10% 0%, #fff7cc 0, transparent 40%),
+    radial-gradient(circle at 90% 10%, #dff1ff 0, transparent 45%),
+    var(--sky);
+  color: var(--ink);
+  font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* 위쪽 띠 */
+.site-header {
+  background: var(--sun);
+  border-bottom: 4px solid var(--sun-deep);
+  padding: 12px 16px;
+}
+
+.site-logo {
+  display: block;
+  max-width: 960px;
+  margin: 0 auto;
+  font-family: var(--font-fun), system-ui, sans-serif;
+  font-size: 26px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+/* 제목 */
+h1,
+h2,
+h3,
+legend {
+  font-family: var(--font-fun), system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: 34px;
+  margin: 8px 0 16px;
+}
+
+h2 {
+  font-size: 24px;
+  margin: 28px 0 12px;
+  padding-left: 12px;
+  border-left: 8px solid var(--blue);
+  border-radius: 4px;
+}
+
+/* 링크 */
+a {
+  color: var(--blue-dark);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--blue);
+}
+
+/* 카드 */
+.card,
+section[aria-label],
+fieldset,
+article,
+table {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card,
+section[aria-label],
+article {
+  padding: 16px 20px;
+  margin: 14px 0;
+}
+
+.info-card {
+  line-height: 2;
+}
+
+/* 화면 바로 아래 놓인 양식(대회 열기·역할 고르기)도 카드로 묶음 */
+.site-main > form {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  margin: 14px 0;
+}
+
+/* 양식 안의 칸은 한 줄에 하나씩 */
+form > label,
+form > p > label {
+  display: block;
+}
+
+/* 첫 화면 대회 목록 */
+.contest-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.contest-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 18px;
+}
+
+.contest-card a {
+  font-size: 20px;
+}
+
+.contest-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+/* 상태 배지 */
+.badge {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--info-bg);
+  color: var(--blue-dark);
+}
+
+.badge[data-status='진행 중'] {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.badge[data-status='시작 전'] {
+  background: var(--block-bg);
+  color: var(--block);
+}
+
+.badge[data-status='끝남'] {
+  background: #eceff4;
+  color: var(--muted);
+}
+
+/* 입력 칸과 단추 */
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='datetime-local'],
+input:not([type]),
+select,
+textarea {
+  font: inherit;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fbfdff;
+  color: var(--ink);
+  max-width: 100%;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid var(--sun);
+  border-color: var(--sun-deep);
+}
+
+label {
+  display: inline-block;
+  margin: 4px 0;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 20px;
+  margin: 4px 4px 4px 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--blue-dark);
+  transition: transform 0.05s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--blue-dark);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--blue-dark);
+}
+
+/* 지우는 단추는 다른 색으로 구분 */
+button.danger {
+  background: #fff;
+  color: var(--fail);
+  border: 2px solid var(--fail);
+  box-shadow: 0 3px 0 #f2b8b8;
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--fail-bg);
+}
+
+button:disabled {
+  background: #c3ccd8;
+  box-shadow: none;
+  color: #f4f6f9;
+  cursor: not-allowed;
+}
+
+/* 응시 화면 문항 카드 */
+fieldset {
+  padding: 12px 20px 16px;
+  margin: 16px 0;
+}
+
+legend {
+  font-size: 20px;
+  padding: 2px 12px;
+  background: var(--sun);
+  border-radius: 999px;
+}
+
+fieldset label {
+  display: block;
+  padding: 6px 12px;
+  margin: 6px 0;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+fieldset label:hover {
+  background: var(--sky);
+}
+
+fieldset label:has(input:checked) {
+  background: #fff6cc;
+  border-color: var(--sun-deep);
+  font-weight: 700;
+}
+
+input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  accent-color: var(--blue);
+}
+
+/* 응시 화면 위쪽(남은 시간·이탈 횟수) */
+section[aria-label] > p:first-child {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* 표(순위표·응시 목록) */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 10px 14px;
+  text-align: left;
+}
+
+th {
+  background: var(--sky-deep);
+  font-family: var(--font-fun), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+}
+
+tbody tr:nth-child(even) {
+  background: #f5faff;
+}
+
+tbody tr:first-child td:first-child {
+  font-weight: 700;
+}
+
+/* 내 답안·출제자 문항 목록 */
+ol {
+  padding-left: 24px;
+}
+
+ol li {
+  margin: 6px 0;
+}
+
+.question-card ol li {
+  margin: 2px 0;
+}
+
+/* result 문구: 첫 낱말로 색을 나눔(lib/ui.ts toneOf). 문구가 고정된 화면은 기본 주황 */
+[data-testid='result'] {
+  padding: 12px 16px;
+  border-radius: 14px;
+  border-left: 8px solid var(--block);
+  background: var(--block-bg);
+  font-weight: 600;
+}
+
+[data-testid='result'][data-tone='ok'] {
+  border-left-color: var(--ok);
+  background: var(--ok-bg);
+}
+
+[data-testid='result'][data-tone='late'] {
+  border-left-color: var(--late);
+  background: var(--late-bg);
+}
+
+[data-testid='result'][data-tone='fail'] {
+  border-left-color: var(--fail);
+  background: var(--fail-bg);
+}
+
+[data-testid='result'][data-tone='info'] {
+  border-left-color: var(--blue);
+  background: var(--info-bg);
+}
+
+/* 출제자 화면: 결과 글을 화면 아래에 고정(전에는 style 속성으로 둠) */
+.result-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: 0 -4px 12px rgba(37, 48, 70, 0.12);
+  z-index: 10;
+}
+
+.result-bar-space {
+  height: 4rem;
+}
+
+/* 아래쪽(커밋 번호·제출자) */
 .site-footer {
-  margin-top: 48px;
-  padding-top: 8px;
-  border-top: 1px solid #ccc;
-  color: #555;
+  max-width: 960px;
+  margin: 48px auto 0;
+  padding: 12px 16px 24px;
+  border-top: 2px dashed var(--line);
+  color: var(--muted);
   font-size: 14px;
 }

@@ -4,6 +4,7 @@
 
 import { useActionState } from 'react';
 import { chooseRole } from '@/app/actions/auth';
+import { toneOf } from '@/lib/ui';
 
 export function RoleForm({ suggestedName }: { suggestedName: string }) {
   const [state, action, pending] = useActionState(chooseRole, null);
@@ -29,7 +30,7 @@ export function RoleForm({ suggestedName }: { suggestedName: string }) {
         저장
       </button>
       {state?.result && (
-        <p data-testid="result" role="status">
+        <p data-testid="result" role="status" data-tone={toneOf(state.result)}>
           {state.result}
         </p>
       )}

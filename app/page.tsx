@@ -15,7 +15,7 @@ async function AuthArea() {
   if (!me) return <LoginForm />;
 
   return (
-    <section aria-label="내 정보">
+    <section aria-label="내 정보" className="card me-card">
       <p>
         {me.name}({me.role ? ROLE_NAME[me.role] : '역할 없음'})로 로그인함
       </p>
@@ -46,13 +46,16 @@ async function ContestList() {
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   return (
-    <ul>
+    <ul className="contest-list">
       {data.map((c) => (
-        <li key={c.id}>
+        <li key={c.id} className="contest-card">
           <Link data-testid="contest-link" href={`/contests/${c.id}`}>
             {c.title}
           </Link>{' '}
-          ({contestStatus(c.starts_at, c.ends_at, now)}, {formatKst(c.starts_at)} ~ {formatKst(c.ends_at)})
+          <span className="contest-meta">
+            (<span className="badge" data-status={contestStatus(c.starts_at, c.ends_at, now)}>{contestStatus(c.starts_at, c.ends_at, now)}</span>,{' '}
+            {formatKst(c.starts_at)} ~ {formatKst(c.ends_at)})
+          </span>
         </li>
       ))}
     </ul>

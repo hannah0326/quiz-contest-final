@@ -5,6 +5,7 @@
 
 import { startTransition, useActionState, useState } from 'react';
 import { createContest } from '@/app/actions/contests';
+import { toneOf } from '@/lib/ui';
 
 export function ContestForm() {
   const [state, action, pending] = useActionState(createContest, null);
@@ -58,7 +59,7 @@ export function ContestForm() {
         저장
       </button>
       {state?.result && (
-        <p data-testid="result" role="status">
+        <p data-testid="result" role="status" data-tone={toneOf(state.result)}>
           {state.result}
         </p>
       )}

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { startAttempt } from '@/app/actions/attempts';
 import { runAction } from '@/lib/attempt';
+import { toneOf } from '@/lib/ui';
 
 export function StartAttemptButton({ contestId }: { contestId: string }) {
   const router = useRouter();
@@ -32,7 +33,7 @@ export function StartAttemptButton({ contestId }: { contestId: string }) {
         응시 시작
       </button>
       {result && (
-        <p data-testid="result" role="status">
+        <p data-testid="result" role="status" data-tone={toneOf(result)}>
           {result}
         </p>
       )}

@@ -42,8 +42,8 @@ async function ContestArea({ params }: { params: PageProps<'/contests/[id]'>['pa
   return (
     <>
       <h1>{c.title}</h1>
-      <p>
-        상태: {status}
+      <p className="card info-card">
+        상태: <span className="badge" data-status={status}>{status}</span>
         <br />
         시작: {formatKst(c.starts_at)}(한국 시각)
         <br />

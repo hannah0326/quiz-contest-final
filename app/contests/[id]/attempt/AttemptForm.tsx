@@ -4,6 +4,7 @@
 'use client';
 
 import Link from 'next/link';
+import { toneOf } from '@/lib/ui';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { recordLeave, serverTime, submitAttempt } from '@/app/actions/attempts';
 import {
@@ -135,7 +136,7 @@ export function AttemptForm(props: {
         </button>
       </form>
       {result && (
-        <p data-testid="result" role="status">
+        <p data-testid="result" role="status" data-tone={toneOf(result)}>
           {result}
         </p>
       )}

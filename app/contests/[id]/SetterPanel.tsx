@@ -6,6 +6,7 @@
 'use client';
 
 import Link from 'next/link';
+import { toneOf } from '@/lib/ui';
 import { useState, useTransition } from 'react';
 import {
   approveQuestion,
@@ -199,7 +200,7 @@ export function SetterPanel(props: {
                 <button data-testid="question-approve" type="button" disabled={pending} onClick={() => run(() => approveQuestion(x.id))}>
                   승인
                 </button>{' '}
-                <button type="button" disabled={pending} onClick={() => run(() => deleteQuestion(x.id))}>
+                <button type="button" className="danger" disabled={pending} onClick={() => run(() => deleteQuestion(x.id))}>
                   초안 지우기
                 </button>
               </>
@@ -210,21 +211,8 @@ export function SetterPanel(props: {
       {result && (
         <>
           {/* 고정한 글이 마지막 카드를 가리지 않게 빈자리를 둠 */}
-          <div style={{ height: '4rem' }} />
-          <p
-            data-testid="result"
-            role="status"
-            style={{
-              position: 'fixed',
-              left: 0,
-              right: 0,
-              bottom: 0,
-              margin: 0,
-              padding: '0.75rem 1rem',
-              background: result.startsWith('막힘') || result.startsWith('실패') ? '#fde8e8' : '#e8f4fd',
-              borderTop: '1px solid #999',
-            }}
-          >
+          <div className="result-bar-space" />
+          <p data-testid="result" role="status" className="result-bar" data-tone={toneOf(result)}>
             {result}
           </p>
         </>

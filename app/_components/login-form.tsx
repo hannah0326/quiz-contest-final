@@ -4,6 +4,7 @@
 
 import { useActionState } from 'react';
 import { signInWithGithub, signInWithPassword } from '@/app/actions/auth';
+import { toneOf } from '@/lib/ui';
 
 export function LoginForm({ initialResult }: { initialResult?: string }) {
   const [state, action, pending] = useActionState(signInWithPassword, null);
@@ -33,7 +34,7 @@ export function LoginForm({ initialResult }: { initialResult?: string }) {
         </button>
       </form>
       {result && (
-        <p data-testid="result" role="status">
+        <p data-testid="result" role="status" data-tone={toneOf(result)}>
           {result}
         </p>
       )}
