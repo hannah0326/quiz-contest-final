@@ -5,7 +5,12 @@
 // - 토큰은 로그인 쿠키에서 읽음. 키와 토큰은 화면에 찍지 않음
 // - 로그인 상태(외부인 / 응시자 / 대회 주인 출제자 / 다른 출제자)를 스스로 알아내 그 역할의 시험만 보냄
 // - 모든 요청은 DB가 막아야 하는 요청임. 막히지 않으면 판정이 「뚫림」으로 나옴
+// 고침 2026-12-12 03:25 KST(E40, 보안 검토 6의 4·5번):
+// ⚠ 경고: 막히지 않으면 데이터를 실제로 바꾸는 요청(역할·점수·답안 바꾸기, 문항 지우기·승인 취소·정답 바꾸기, 응시·대회·문항 넣기)이 들어 있음.
+//   시험용 대회와 시험 계정에서만, 막힘을 이미 확인한 배포 앱에서만 실행함. 실행 전에 확인 창이 뜸
+// - 뚫렸을 때도 응답 본문(정답 같은 값)은 찍지 않고 행 수·열 이름만 찍음
 (async () => {
+  if (!confirm('막히지 않으면 데이터를 바꾸는 요청이 들어 있습니다. 시험용 대회·시험 계정에서만 실행하세요. 계속할까요?')) return console.log('실행하지 않음');
   const REF = 'ndzijxrtunzbfhkfjatd';
   const C1 = '63a3a1e9-a1e1-4e6b-ab2d-7cf09ea57d3f'; // 시험용 대회1(시작 전)
   const C2 = '211042b2-7318-4f45-8d74-e1562fc96f0c'; // 시험용 대회2(끝남, 응시 3개)
@@ -51,9 +56,12 @@
   };
   const blocked = ({ status, data }) => status === 401 || status === 403 || data?.code === '42501'
     || (typeof data?.message === 'string' && data.message.startsWith('막힘'));
-  const show = ({ status, data }) => Array.isArray(data) ? `${status} ${data.length}행`
-    : data && typeof data === 'object' && data.message ? `${status} ${data.code ?? ''} ${data.message}`
-    : `${status} ${JSON.stringify(data).slice(0, 160)}`;
+  // 본문 값은 찍지 않음: 배열은 행 수와 열 이름, 오류는 코드와 문구, 그 밖은 키 이름이나 형태만
+  const show = ({ status, data }) => Array.isArray(data)
+    ? `${status} ${data.length}행${data[0] && typeof data[0] === 'object' ? ` 열: ${Object.keys(data[0]).join(',')}` : ''}`
+    : data && typeof data === 'object' && typeof data.message === 'string' ? `${status} ${data.code ?? ''} ${data.message}`
+    : data && typeof data === 'object' ? `${status} 키: ${Object.keys(data).join(',')}`
+    : `${status} ${data === null || data === '' ? '본문 없음' : typeof data}`;
 
   const rows = [];
   const check = async (id, what, expect, method, path, body, judge) => {
