@@ -46,6 +46,16 @@ export function rpcErrorText(error: { message: string; code?: string }, fail: st
   return `실패: ${fail}`;
 }
 
+// 순위표 화면: 없는 대회·틀린 주소는 빈 순위표나 「실패」 대신 존재하지 않는다고 알림(고침 2026-12-12 23:55 KST, E42 6번). 막지 않으면 null
+export function leaderboardBlockText(
+  contest: { id: string } | null,
+  error: { message: string; code?: string } | null,
+): string | null {
+  const missing = '막힘: 존재하지 않는 대회임';
+  if (error) return rpcErrorText(error, '순위표를 읽지 못함', missing);
+  return contest ? null : missing;
+}
+
 // 응시 목록 화면: 외부인은 qz_attempt_list 실행 권한이 없어 권한 오류가 나므로, 그 전에 「막힘」을 보임(고침 2026-12-12 KST, E36)
 export function attemptListBlockText(me: { id: string } | null): string | null {
   return me ? null : '막힘: 로그인한 출제자만 응시 목록을 볼 수 있음';

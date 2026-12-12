@@ -4,6 +4,7 @@
 // 지각 제출과 아직 내지 않은 응시는 DB 함수가 빼고, 같은 점수·시간은 같은 순위(rank())
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { leaderboardBlockText } from '@/lib/attempt';
 import { createClient } from '@/lib/supabase/server';
 
 type Row = { rank: number; name: string; score: number; elapsed: number };
@@ -11,6 +12,19 @@ type Row = { rank: number; name: string; score: number; elapsed: number };
 async function Board({ params }: { params: PageProps<'/contests/[id]/leaderboard'>['params'] }) {
   const { id } = await params;
   const supabase = await createClient();
+  // qz_leaderboard는 없는 대회에도 0행을 주므로 대회가 있는지 먼저 봄(고침 2026-12-12 23:55 KST, E42 6번)
+  const contest = await supabase.from('qz_contests').select('id').eq('id', id).maybeSingle();
+  const blocked = leaderboardBlockText(contest.data, contest.error);
+  if (blocked) {
+    return (
+      <>
+        <p data-testid="result">{blocked}</p>
+        <p>
+          <Link href="/">대회 목록으로</Link>
+        </p>
+      </>
+    );
+  }
   const { data, error } = await supabase.rpc('qz_leaderboard', { p_contest_id: id });
   if (error) {
     return <p data-testid="result">{error.message.startsWith('막힘') ? error.message : '실패: 순위표를 읽지 못함'}</p>;

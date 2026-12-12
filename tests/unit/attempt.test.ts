@@ -12,6 +12,7 @@ import {
   leaveMessage,
   remainingMs,
   rpcErrorText,
+  leaderboardBlockText,
   runAction,
   submitResultText,
   submittedNotice,
@@ -144,5 +145,19 @@ describe('leaveOnReturn: 응시 화면을 내렸다가 다시 열었을 때 이�
   });
   it('어떻게 열었는지 모르면 세는 쪽으로 둠', () => {
     expect(leaveOnReturn(true, undefined)).toBe(true);
+  });
+});
+
+// 2026-12-12 KST, E42 6번
+describe('leaderboardBlockText: 없는 대회의 순위표 안내', () => {
+  it('대회가 있으면 막지 않음', () => {
+    expect(leaderboardBlockText({ id: 'x' }, null)).toBeNull();
+  });
+  it('없는 대회와 틀린 주소는 존재하지 않는다고 알림', () => {
+    expect(leaderboardBlockText(null, null)).toBe('막힘: 존재하지 않는 대회임');
+    expect(leaderboardBlockText(null, { message: 'invalid input syntax for type uuid', code: '22P02' })).toBe('막힘: 존재하지 않는 대회임');
+  });
+  it('읽기 실패는 없는 대회로 속이지 않고 「실패」로 보임', () => {
+    expect(leaderboardBlockText(null, { message: 'fetch failed' })).toBe('실패: 순위표를 읽지 못함');
   });
 });
