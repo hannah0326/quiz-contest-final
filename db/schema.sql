@@ -3,9 +3,10 @@
 -- 만든 방법: Supabase MCP(execute_sql)로 지금 DB의 시스템 카탈로그(pg_attribute, pg_constraint, pg_index, pg_policies,
 --   pg_get_functiondef, pg_get_triggerdef, 권한 목록)를 읽어 SQL로 내보냄. qz_로 시작하는 객체만 담음
 -- 내보낸 때: 2026-12-12 03:37 KST, 객체 묶음 97개(테이블 6, 인덱스 4(제약이 만든 것 빼고), RLS 6, 함수 31, 트리거 7, 정책 6, 테이블 권한 6, 함수 권한 31)
+-- 고침: 2026-12-12 23:55 KST, 마이그레이션 010 반영(함수 qz_clean 더해 32개, 함수 4개 바뀜, 글자 수 제약 2개). 바뀐 함수 5개는 DB의 pg_get_functiondef와 해시가 같음
 -- 접근 제한 방식: 강의 8장 방식(RLS: 읽기는 정책으로 자기 것만) + 쓰기는 테이블 권한을 막고 SECURITY DEFINER 함수로만 허용,
 --   잠금 트리거가 시작한 대회·제출한 답안·역할 변경을 한 번 더 막음. 정답·자료는 출제자 본인에게만, 순위표·대회 정보는 함수로 필요한 것만 내보냄
--- 적용 순서대로 나눈 원본은 supabase/migrations/001~009에 있음. 이 파일은 그 결과로 지금 DB에 있는 모양임
+-- 적용 순서대로 나눈 원본은 supabase/migrations/001~010에 있음. 이 파일은 그 결과로 지금 DB에 있는 모양임
 
 -- ===== 1. 테이블과 제약 =====
 
@@ -16,6 +17,7 @@ create table public.qz_profiles (
   created_at timestamp with time zone not null default now(),
   constraint qz_profiles_pkey PRIMARY KEY (user_id),
   constraint qz_profiles_role_check CHECK ((role = ANY (ARRAY['setter'::text, 'player'::text]))),
+  constraint qz_profiles_display_name_length CHECK ((char_length(display_name) <= 40)),
   constraint qz_profiles_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 );
 
@@ -28,6 +30,7 @@ create table public.qz_contests (
   created_at timestamp with time zone not null default now(),
   constraint qz_contests_pkey PRIMARY KEY (id),
   constraint qz_contests_length CHECK ((((ends_at - starts_at) >= '00:06:00'::interval) AND ((ends_at - starts_at) <= '24:00:00'::interval))),
+  constraint qz_contests_title_length CHECK ((char_length(title) <= 100)),
   constraint qz_contests_setter_id_fkey FOREIGN KEY (setter_id) REFERENCES qz_profiles(user_id)
 );
 
@@ -113,6 +116,18 @@ alter table public.qz_responses enable row level security;
 
 -- ===== 4. 함수(쓰기 경로·검사·잠금 트리거 함수) =====
 
+CREATE OR REPLACE FUNCTION public.qz_clean(p_text text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  select btrim(regexp_replace(
+           regexp_replace(normalize(coalesce(p_text, ''), NFC), '[\xad\x180e\x200b-\x200f\x2060-\x2064\xfeff]', '', 'g'),
+           '[\s\x85\xa0\x115f\x1160\x1680\x2000-\x200a\x2028\x2029\x202f\x205f\x2800\x3000\x3164\xffa0]+', ' ', 'g'));
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.qz_choose_role(p_role text, p_display_name text)
  RETURNS void
  LANGUAGE plpgsql
@@ -129,8 +144,11 @@ begin
   if p_role is null or p_role not in ('setter', 'player') then
     raise exception '막힘: 역할은 출제자(setter)나 응시자(player)만 고를 수 있음';
   end if;
-  if v_name = '' then
+  if qz_clean(v_name) = '' then
     raise exception '막힘: 이름을 입력해야 함';
+  end if;
+  if char_length(v_name) > 40 then
+    raise exception '막힘: 이름은 40자까지 넣을 수 있음';
   end if;
   if exists (select 1 from qz_profiles where user_id = v_uid) then
     raise exception '막힘: 역할은 이미 정해져 있어 다시 고를 수 없음';
@@ -167,8 +185,11 @@ begin
   if not exists (select 1 from qz_profiles where user_id = auth.uid() and role = 'setter') then
     raise exception '막힘: 출제자만 대회를 열거나 고칠 수 있음';
   end if;
-  if btrim(coalesce(p_title, '')) = '' then
+  if qz_clean(p_title) = '' then
     raise exception '막힘: 제목을 입력해야 함';
+  end if;
+  if char_length(btrim(p_title)) > 100 then
+    raise exception '막힘: 대회 이름은 100자까지 넣을 수 있음';
   end if;
   if p_starts_at is null or p_ends_at is null then
     raise exception '막힘: 시작 시각과 종료 시각을 입력해야 함';
@@ -311,28 +332,27 @@ begin
   end if;
 
   select source_text into v_source from qz_contest_sources where contest_id = q.contest_id;
-  if btrim(coalesce(v_source, '')) = '' then
+  if qz_clean(v_source) = '' then
     return '대회의 자료가 없음. 먼저 자료를 저장해야 함';
   end if;
 
-  if (q.body || ' ' || array_to_string(q.choices, ' ')) ~ '(가장|최초|최고|제일|최대|최소)'
-     and btrim(coalesce(q.criterion, '')) = '' then
+  if qz_clean(q.body || ' ' || array_to_string(q.choices, ' ')) ~ '(가장|최초|최고|제일|최대|최소)'
+     and qz_clean(q.criterion) = '' then
     return '최상급 표현이 있는 문항은 판단 기준을 채워야 함';
   end if;
 
-  if btrim(coalesce(q.evidence, '')) = '' then
+  if qz_clean(q.evidence) = '' then
     return '근거 문장을 채워야 함';
   end if;
-  if position(regexp_replace(btrim(q.evidence), '\s+', ' ', 'g')
-              in regexp_replace(btrim(v_source), '\s+', ' ', 'g')) = 0 then
+  if position(qz_clean(q.evidence) in qz_clean(v_source)) = 0 then
     return '근거 문장이 대회의 자료에 없음';
   end if;
 
-  if btrim(coalesce(q.evidence_source, '')) = '' then
+  if qz_clean(q.evidence_source) = '' then
     return '근거의 출처를 채워야 함';
   end if;
 
-  select array_agg(btrim(c)) into v_trimmed from unnest(q.choices) as c;
+  select array_agg(qz_clean(c)) into v_trimmed from unnest(q.choices) as c;
   if exists (select 1 from unnest(v_trimmed) as c where c = '') then
     return '빈 선택지가 있음';
   end if;
@@ -379,7 +399,7 @@ begin
     raise exception '막힘: 로그인이 필요함';
   end if;
   perform qz_assert_my_future_contest(p_contest_id);
-  if btrim(coalesce(p_body, '')) = '' then
+  if qz_clean(p_body) = '' then
     raise exception '막힘: 문항 본문을 입력해야 함';
   end if;
   if p_choices is null or array_ndims(p_choices) <> 1 or cardinality(p_choices) <> 4 then
@@ -965,6 +985,8 @@ revoke all on table public.qz_responses from anon, authenticated;
 grant select on table public.qz_responses to authenticated;
 
 -- ===== 8. 함수 실행 권한 =====
+
+revoke all on function public.qz_clean(p_text text) from public, anon, authenticated;
 
 revoke all on function public.qz_choose_role(p_role text, p_display_name text) from public, anon, authenticated;
 grant execute on function public.qz_choose_role(p_role text, p_display_name text) to authenticated;
