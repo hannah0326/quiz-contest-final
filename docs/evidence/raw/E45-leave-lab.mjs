@@ -14,7 +14,7 @@ ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.id) { wait.get(m.id)?.(m); return; }
   if (m.method === 'Network.requestWillBeSent' && m.params.request.method === 'POST' && (m.params.request.postData ?? '').includes(ID)) count++;
-  if (m.method === 'Runtime.consoleAPICalled' && m.params.args[0]?.value === 'EV') log.push(m.params.args[1].value);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.args[0]?.value === 'EV') log.push(m.params.args[1].value + (process.env.EV === '2' ? '@' + new Date().toTimeString().slice(0, 8) + '.' + String(Date.now() % 1000).padStart(3, '0') : ''));
 };
 const send = (method, params = {}, sessionId) => new Promise((r) => { const id = ++seq; wait.set(id, r); ws.send(JSON.stringify({ id, method, params, sessionId })); setTimeout(() => r({}), 15000); });
 const SPY = `for (const [t,n] of [[window,'blur'],[window,'focus'],[window,'beforeunload'],[window,'pagehide'],[window,'pageshow'],[document,'visibilitychange']]) t.addEventListener(n, (e) => console.log('EV', location.pathname + ':' + n + (n==='visibilitychange' ? '=' + document.visibilityState : n.startsWith('page') ? '(persisted=' + e.persisted + ')' : '')), true);`;
@@ -36,7 +36,7 @@ async function open(url, opt = {}) {
 const W = 1800;
 // [이름, 바라는 횟수, 할 일]
 const CASES = [
-  ['01 처음 열고 가만히 있음', 0, async (a) => { await sleep(W); }],
+  ['01 처음 열고 가만히 있음', 0, async () => { await sleep(W); }],
   ['02 새로 고침 3번', 0, async (a) => { for (let i = 0; i < 3; i++) { await a.reload(); await sleep(W); } }],
   ['03 location.reload() 2번', 0, async (a) => { for (let i = 0; i < 2; i++) { await a.ev('location.reload()'); await sleep(W); } }],
   ['04 느린 새로 고침(응답 3초 늦음)', 0, async (a) => { await a.net(3000); await a.reload(); await sleep(8000); await a.net(0); await sleep(W); }],
@@ -55,6 +55,8 @@ const CASES = [
   ['17 주소창으로 첫 화면에 가서 거기서 새로 고침한 뒤 앱 링크로 돌아옴', 1, async (a) => { await a.go(HOME); await sleep(W); await a.reload(); await sleep(W); await a.soft('/leave-lab'); await sleep(W); }],
   ['18 새로 고침을 누르고 바로 멈춘 뒤 6초 있다가 탭 전환', 1, async (a, b) => { await a.net(4000); a.reload(); await sleep(500); await a.stop(); await a.net(0); await sleep(6000); await b.front(); await sleep(W); await a.front(); await sleep(W); }],
   ['19 같은 응시를 새 탭에 하나 더 열었다가 그 탭을 닫고 원래 탭을 새로 고침', 1, async (a) => { const c = await open(LAB); await sleep(W); await c.close(); await a.front(); await sleep(W); await a.reload(); await sleep(W); }],
+  ['20 새로 고침하자마자(응답 3초) 다른 탭에 갔다 옴', 1, async (a, b) => { await a.net(3000); a.reload(); await sleep(500); await b.front(); await sleep(8000); await a.front(); await a.net(0); await sleep(W); }],
+  ['21 탭을 닫고 새 탭에서 연 뒤 탭 전환, 로고 이동까지', 3, async (a, b) => { await a.close(); const c = await open(LAB); await b.front(); await sleep(W); await c.front(); await sleep(W); await c.logo(); await sleep(W); await c.back(); await sleep(W); }],
 ];
 let bad = 0; console.log(`브라우저: ${info.Browser}, 앱: ${BASE}`);
 for (const [name, want, run] of CASES.filter((c) => c[0].includes(ONLY))) {
