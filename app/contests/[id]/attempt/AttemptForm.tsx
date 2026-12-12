@@ -11,15 +11,22 @@ import {
   estimateServerNow,
   formatRemaining,
   isAlreadySubmitted,
-  isNewLeave,
-  leaveOnReturn,
   isPastDeadline,
   leaveMessage,
   remainingMs,
   runAction,
 } from '@/lib/attempt';
+import { createLeaveTracker } from '@/lib/leave';
 
 export type AttemptQuestion = { question_id: string; body: string; choices: { choice: number; text: string }[] };
+
+function safely<T>(fn: () => T, fallback: T): T {
+  try {
+    return fn();
+  } catch {
+    return fallback;
+  }
+}
 
 export function AttemptForm(props: {
   contestId: string;
@@ -38,8 +45,8 @@ export function AttemptForm(props: {
   const [remaining, setRemaining] = useState(() => remainingMs(deadline, Date.parse(serverNow)));
   // DB 시각 맞춤: serverMs는 perf(performance.now) 때의 DB 시각
   const sync = useRef<{ serverMs: number; perf: number } | null>(null);
-  const lastLeave = useRef<number | null>(null);
-  const submittedRef = useRef(false);
+  const tracker = useRef<ReturnType<typeof createLeaveTracker> | null>(null);
+  const unmountTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // 남은 시간: DB 시각 기준(고침 2026-12-11 03:42 KST, 보안 리뷰 5 S1·QA 리뷰 1 Q5)
   // 처음에는 화면을 그릴 때 받은 DB 시각을 쓰고, 화면이 열리면 qz_server_now()를 한 번 불러 왕복 시간의 반을 더해 다시 맞춤
@@ -60,53 +67,48 @@ export function AttemptForm(props: {
     return () => clearInterval(timer);
   }, [deadline, serverNow]);
 
-  // 화면 이탈: 탭 숨김(visibilitychange)과 창 포커스 잃음(blur). 1초 안에 함께 오면 1번만 셈
-  // 고침 2026-12-12 03:03 KST(E38): 페이지를 내리는 중(새로 고침·주소 이동)의 hidden은 세지 않음.
-  // 내린 사실을 이 탭의 sessionStorage에 적어 두고, 다시 열 때 새로 고침이 아니면 1번 셈(lib/attempt.ts leaveOnReturn)
+  // 화면 이탈(세는 규칙은 lib/leave.ts). 고침 2026-12-13 00:48 KST(E45): 앱 안 링크로 나감과 탭을 닫고 다시 엶도 셈, 새로 고침은 그대로 세지 않음(E38)
+  // 내린 표시를 탭마다 다른 sessionStorage 대신 localStorage에 둬서, 새 탭에서 다시 열어도 알 수 있음
   useEffect(() => {
     const key = `qz-unloaded-${attemptId}`;
-    const unloading = { current: false };
-    function onLeave() {
-      if (submittedRef.current || unloading.current) return;
-      const now = performance.now(); // 벽시계 대신(QA 리뷰 1 Q7)
-      if (!isNewLeave(lastLeave.current, now)) return;
-      lastLeave.current = now;
-      // 실패해도(네트워크 끊김) 처리되지 않은 오류로 남기지 않음(QA 리뷰 1 Q4)
-      runAction(() => recordLeave(attemptId), null).then((n) => {
-        if (n !== null) setLeaves(n);
-      });
-    }
-    function onVisibility() {
-      if (document.visibilityState === 'hidden') onLeave();
-    }
-    function onUnload() {
-      if (submittedRef.current) return;
-      unloading.current = true;
-      sessionStorage.setItem(key, '1');
-    }
-    function onShow(e: PageTransitionEvent) {
-      // 뒤로 가기 캐시(bfcache)로 돌아오면 이 화면이 그대로 살아나므로 여기서 셈
-      unloading.current = false;
-      if (e.persisted && sessionStorage.getItem(key)) {
-        sessionStorage.removeItem(key);
-        onLeave();
-      }
-    }
-    const unloaded = sessionStorage.getItem(key) !== null;
-    sessionStorage.removeItem(key);
+    clearTimeout(unmountTimer.current); // 개발 모드(StrictMode)에서 바로 다시 붙은 것은 나간 것이 아님
+    const t = (tracker.current ??= createLeaveTracker({
+      now: () => performance.now(), // 벽시계 대신(QA 리뷰 1 Q7)
+      store: {
+        // 저장소를 막아 둔 브라우저에서도 응시는 되게 함
+        get: () => safely(() => localStorage.getItem(key) !== null, false),
+        set: () => safely(() => localStorage.setItem(key, '1'), undefined),
+        clear: () => safely(() => localStorage.removeItem(key), undefined),
+      },
+      record: () => {
+        // 실패해도(네트워크 끊김) 처리되지 않은 오류로 남기지 않음(QA 리뷰 1 Q4)
+        runAction(() => recordLeave(attemptId), null).then((n) => {
+          if (n !== null) setLeaves(n);
+        });
+      },
+    }));
+    const onVisibility = () => (document.visibilityState === 'hidden' ? t.out() : t.back());
+    const onShow = (e: PageTransitionEvent) => t.pageShow(e.persisted);
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    if (leaveOnReturn(unloaded, nav?.type)) onLeave();
+    t.open({
+      navType: nav?.type,
+      loadedHere: !nav || new URL(nav.name).pathname === location.pathname,
+      hidden: document.visibilityState === 'hidden',
+    });
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('blur', onLeave);
-    window.addEventListener('beforeunload', onUnload);
-    window.addEventListener('pagehide', onUnload);
+    window.addEventListener('blur', t.out);
+    window.addEventListener('focus', t.back);
+    window.addEventListener('beforeunload', t.beforeUnload);
+    window.addEventListener('pagehide', t.pageHide);
     window.addEventListener('pageshow', onShow);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('blur', onLeave);
-      window.removeEventListener('beforeunload', onUnload);
-      window.removeEventListener('pagehide', onUnload);
+      window.removeEventListener('blur', t.out);
+      window.removeEventListener('focus', t.back);
+      window.removeEventListener('beforeunload', t.beforeUnload);
+      window.removeEventListener('pagehide', t.pageHide);
       window.removeEventListener('pageshow', onShow);
+      unmountTimer.current = setTimeout(t.unmount, 0);
     };
   }, [attemptId]);
 
@@ -119,7 +121,7 @@ export function AttemptForm(props: {
       });
       setResult(r.result);
       if (r.ok || isAlreadySubmitted(r.result)) {
-        submittedRef.current = true;
+        tracker.current?.submitted();
         setSubmitted(true);
       }
     });
