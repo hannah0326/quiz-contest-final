@@ -22,6 +22,7 @@
 | `qa-engineer.md` | 서브에이전트 | Read, Grep, Glob, Bash(파일 수정 도구 없음) | haiku | 위와 같음 |
 | `security-reviewer.md` | 서브에이전트(읽기 전용) | Read, Grep, Glob | sonnet | 강의 7.2.4.2목 code-reviewer 방식으로 새로 만듦 |
 | `skills/db-test/SKILL.md` | 스킬 | (본 대화의 도구) | — | 과제 3~8에서 손으로 반복한 DB 시험 절차 |
+| `skills/evidence/SKILL.md`, `skills/evidence/capture.ps1` | 스킬 | (본 대화의 도구) | — | 보고서 증거(원문, 클로드 창 캡처, INDEX)를 같은 절차로 남기려고 만듦(46f1465, 2026-12-10 15:30) |
 | `commands/task-report.md` | 커스텀 명령어 | (본 대화의 도구) | — | 과제마다 쓰는 5항목 보고 |
 
 복사할 때 바꾼 것(본 대화가 원본 `Study_05_02/.claude/agents/*.md`와 직접 `cmp`로 비교함. qa-engineer 서브에이전트를 쓴 것이 아님. 14:47에는 qa-engineer.md 하나만 비교했고, 2026-12-10 17:21에 5개를 모두 비교해 본문이 같음을 확인함. E17): 원본 5개에는 frontmatter의 `tools` 칸이 없어 모든 도구를 물려받았음. 강의 7.3.2.2목 교수 시연처럼 역할에 맞게 도구를 줄임(문서 담당 product-manager는 명령 실행 없음, 고칠 점을 알리는 qa-engineer는 파일 수정 없음). 본문은 원본 그대로임.
@@ -36,10 +37,10 @@
 | 2026-12-09 04:14 | `superpowers:executing-plans`, `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 계획대로 과제를 차례로 하고, 시험을 먼저 써서 실패를 본 뒤 구현 | 과제 1~11의 커밋 | — | 과제마다 RED→GREEN을 증거로 남김(E09, E10, E12, E16) |
 | 2026-12-10 15:30~15:38 | `db-test`(프로젝트 스킬) — **Skill 도구로 부르지 않고 본 대화가 `SKILL.md` 절차를 읽어 직접 따라 함** | 마이그레이션 007 적용 뒤 DB 시험 01~07 실행(01~04는 스킬에 적은 방식대로 묶어 실행) | `docs/evidence/raw/E12-review-fixes-tdd.md` | — | 94·37·27·13개 모두 통과. 정식으로 부르지 않은 것과 이 줄을 빠뜨린 것은 E17에 기록 |
 | 2026-12-10 15:16~16:44 | `evidence`(프로젝트 스킬) — **Skill 도구로 부르지 않고 본 대화가 `SKILL.md` 규칙을 따라 직접 기록하고 `capture.ps1`을 직접 실행함** | 증거 E12~E16 원문 기록, INDEX 갱신, 클로드 창 캡처(E15-2) | `docs/evidence/` | — | 위와 같음(E17) |
-| 2026-12-10 17:13 | security-reviewer(서브에이전트) | 과제 9~11 서버·화면 코드(proxy, 서버 액션, 로그인 돌아올 주소, 출제자 칸의 정답·자료 노출, 비밀 키 import 경로) 보안 검토 | `docs/review/security-review-02-app.md` | 보통 1(로그인 돌아올 주소를 요청 헤더로 만듦), 낮음 4. 정답·자료·비밀 키 노출 없음 | 사용자 결정 전 |
+| 2026-12-10 17:13 | security-reviewer(서브에이전트) | 과제 9~11 서버·화면 코드(proxy, 서버 액션, 로그인 돌아올 주소, 출제자 칸의 정답·자료 노출, 비밀 키 import 경로) 보안 검토 | `docs/review/security-review-02-app.md` | 보통 1(로그인 돌아올 주소를 요청 헤더로 만듦), 낮음 4. 정답·자료·비밀 키 노출 없음 | 사용자 결정 전(이 줄을 적을 때). 결정은 2026-12-11 00:2x·01:0x KST, `security-review-02-app.md` 끝 「사용자 결정」(2026-12-14 기록 보완) |
 | 2026-12-10 17:27 | `task-report`(커스텀 명령어, Skill 도구로 부름. 인자 11) | 과제 11 5항목 보고. 체크 항목마다 실제 확인 여부를 가려 쓰게 함 | (대화 보고) | 11-1~11-3과 11-4의 응시자 부분은 미확인으로 씀 | 형식 그대로 따름 |
 | 2026-12-11 00:31 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 보안 리뷰 2 지적 1·2번 고침을 시험 먼저 | `tests/unit/login-safety.test.ts`, `lib/site-url.ts`, `lib/login-error.ts` | — | 6개 RED(모듈 없음) → GREEN, 전체 20/20 |
-| 2026-12-11 00:35 | security-reviewer(서브에이전트) | 1·2번 고침을 고친 대화와 분리해 재검토 | `docs/review/security-review-03-fix-check.md` | 1·2번 해결. 새 문제 보통 1(미리보기·맞춤 도메인 로그인 깨짐), 낮음 2, 시험 빈틈 | 사용자 결정 전 |
+| 2026-12-11 00:35 | security-reviewer(서브에이전트) | 1·2번 고침을 고친 대화와 분리해 재검토 | `docs/review/security-review-03-fix-check.md` | 1·2번 해결. 새 문제 보통 1(미리보기·맞춤 도메인 로그인 깨짐), 낮음 2, 시험 빈틈 | 사용자 결정 전(이 줄을 적을 때). 결정은 2026-12-11 01:0x KST A·B·C 모두 받아들임(`security-review-03-fix-check.md` 「사용자 결정」), 처리는 E19(2026-12-14 기록 보완) |
 | 2026-12-11 00:44 | `evidence`(프로젝트 스킬, Skill 도구로 부름) | 보안 리뷰 3 A·B·C 고치기 전 재현 출력 저장과 클로드 창 캡처 | `docs/evidence/raw/E19-review3-login-url.md`, `img/20261211-0044_E19-1-…png` | 캡처에 터미널이 찍히지 않음(창 캡처 한계), 대신 명령 출력 원문을 주 증거로 씀. 캡처에서 영어 중간 안내를 발견 | 스킬 순서대로 원문 먼저 |
 | 2026-12-11 00:51 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 과제 12 AI 초안: parseDraft·requestDrafts 시험 먼저 | `tests/unit/draft.test.ts`, `lib/ai/draft.ts` | — | RED(모듈 없음) → GREEN 10/10, 전체 34/34 |
 | 2026-12-11 00:53 | security-reviewer(서브에이전트) | 과제 12 AI 초안 변경(커밋 전) 보안 검토: 키 유출, origin, 남의 대회, 비용 | `docs/review/security-review-04-ai-draft.md` | 치명·높음 없음. 보통 2(DB 함수로 origin='ai' 직접 가능, AI 비용 한도 없음), 낮음 2(server-only 없음, 개수·길이 상한) | 사용자 결정 2026-12-11: 일부 받아들임, 처리는 문서 끝 「처리」(E21) |
@@ -60,7 +61,7 @@
 | 2026-12-11 01:21 | `evidence` 스킬의 `capture.ps1`(Skill 도구로 다시 부르지 않고 절차를 따름) | E22 클로드 창 캡처(잘못된 안내와 사용자 지적) | `img/20261211-0121_E22-2-…png` | — | — |
 | 2026-12-11 02:24 | 앱 안 브라우저(MCP `Claude_Browser`, PDF 보기) | 과제 13 시작 전 공고 PDF 4·7쪽(응시 규칙 12/4 추가분) 다시 읽기 시도 | — | 칸이 좁아 확대 읽기가 안 됨. 과제 12 때 확대해 본 같은 쪽 화면(이 대화에 있음)으로 대조 | — |
 | 2026-12-11 02:24 | Supabase MCP(`execute_sql`, 읽기만) | 과제 13 시험에 쓸 계정·대회 현황(역할·표시 이름·대회 수만, 이메일은 안 봄) | (대화 보고) | 프로필은 출제자 1개뿐, 응시자 계정 없음 | 사용자가 채점용 5개를 지금 만들기로 결정 |
-| 2026-12-11 02:30 | Supabase MCP(`execute_sql`, 쓰기: 시험 데이터) | 사용자 결정대로 「시험용 대회2」(id 211042b2-…, 2분 뒤 시작·8시간, 자료 5문장)와 승인 문항 5개를 SQL로 바로 넣음(앱 화면을 거치지 않음) | (PLAN 과제 13 결정) | 넣기 성공(트리거가 막지 않음: 시작 전에 넣음) | 12/15 09시 전 정리 대상 |
+| 2026-12-11 02:30 | Supabase MCP(`execute_sql`, 쓰기: 시험 데이터) | 사용자 결정대로 「시험용 대회2」(id 211042b2-…, 2분 뒤 시작·8시간, 자료 5문장)와 승인 문항 5개를 SQL로 바로 넣음(앱 화면을 거치지 않음) | (PLAN 과제 13 결정) | 넣기 성공(트리거가 막지 않음: 시작 전에 넣음) | 12/15 09시 전 정리 대상(뒤에 E33에서 「마감 전에 사용자가 정함」으로 바로잡음. 2026-12-14 DB에 남아 있음. 2026-12-14 기록 보완) |
 | 2026-12-11 02:30 | `superpowers:test-driven-development`(플러그인 스킬, Skill 도구로 부름) | 과제 13 응시 화면 순수 함수 시험 먼저 | `tests/unit/attempt.test.ts`, `lib/attempt.ts` | — | RED(모듈 없음) → GREEN 8/8, 전체 50/50, tsc·lint 0 |
 | 2026-12-11 02:33 | `next typegen`(Bash) | 새 경로(my, leaderboard)의 `PageProps` 타입이 없어 tsc 오류 5개 → 라우트 타입 다시 만듦 | `.next/types` | tsc 0 | — |
 | 2026-12-11 02:43 | `next build`(Bash) | 과제 13 화면을 더한 뒤 빌드 확인 | — | 성공, 새 경로 attempt·my·leaderboard 생성 | — |
@@ -80,7 +81,7 @@
 | 2026-12-11 03:44 | `superpowers:test-driven-development`(이어 따름) | 리뷰 받아들인 Q1~Q7·S1 시험 먼저 | `tests/unit/attempt.test.ts` | RED 11 → GREEN 17/17, 전체 61/61 | — |
 | 2026-12-11 03:44 | `db-test` 스킬 + Supabase MCP(`execute_sql`) | 새 DB 시험 08 RED(함수 없음) → 적용 뒤 5/5, 바꾼 qz_get_attempt를 쓰는 05 다시 37/37 | `supabase/tests/08_server_time.sql` | 통과 | — |
 | 2026-12-11 03:44 | Supabase MCP(`apply_migration`) | 008_server_time 적용(qz_get_attempt에 server_now, qz_server_now 추가) | `supabase/migrations/008_server_time.sql` | 성공 | — |
-| 2026-12-11 03:44 | Supabase MCP(`execute_sql`, 쓰기: 시험 데이터) | 정답 공개 확인용 「시험용 대회3」(03:49~03:55 KST, 공개 04:00)과 승인 문항 5개를 SQL로 넣음 | (대화 보고) | 성공 | 12/15 09시 전 정리 대상 |
+| 2026-12-11 03:44 | Supabase MCP(`execute_sql`, 쓰기: 시험 데이터) | 정답 공개 확인용 「시험용 대회3」(03:49~03:55 KST, 공개 04:00)과 승인 문항 5개를 SQL로 넣음 | (대화 보고) | 성공 | 12/15 09시 전 정리 대상(뒤에 E33에서 「마감 전에 사용자가 정함」으로 바로잡음. 2026-12-14 DB에 남아 있음. 2026-12-14 기록 보완) |
 | 2026-12-11 03:50 | 앱 안 브라우저(navigate·click·javascript_tool·screenshot·tabs_create·tabs_close) + Supabase MCP(`execute_sql`, 읽기) | 리뷰 고친 뒤 화면 확인(틀린 id, 시작 전 막힘, 남은 시간 대 DB 시각, 두 탭 잠금, 제출 result), 사용자 요청으로 남은 화면 캡처 4장 | E26, E29 | 모두 기대대로 | — |
 | 2026-12-11 04:00 | Bash 백그라운드 대기(`sleep`) + 앱 안 브라우저 | 대회3 시작·정답 공개 시각까지 기다린 뒤 내 답안 확인 | E30 | 공개 뒤 정답 칸 5개 | — |
 | 2026-12-11 04:00 | Bash(git·grep) | 완료 보고 전 문서 점검: 문서에 적힌 커밋 번호가 실제로 있는지, 「예정·기다림」 남은 곳, 막연한 커밋 칸 | PLAN, INDEX, E27, AGENT-LOG, E20 | 막연한 커밋 칸 2곳, 기다림 1곳, PLAN 13-6 빠진 커밋 고침. 영어 중간 안내 5번 재발을 E20에 적음 | — |
@@ -88,7 +89,7 @@
 | 2026-12-11 04:05 | Bash(git) | 사용자 지시로 `feat/quiz-app`을 main에 빠른 병합(--ff-only)하고 origin main에 올림. 올리기 전 추적 파일에서 비밀 파일·키 모양 검색(없음) | — | `da70057..7a46293 main -> main` | 태그는 아직 안 올림 |
 | 2026-12-11 04:24 | Playwright MCP(navigate·evaluate·click·take_screenshot) + evidence 스킬 캡처 | 배포 앱을 외부인으로 시험(첫 화면, build-sha, 대회 화면 출제자 표지 없음, 순위표) | E31 | 로컬과 같음, 이메일 없음 | — |
 | 2026-12-11 04:29 | Supabase MCP(`execute_sql`, 읽기) | 배포 앱 깃허브 로그인 뒤 어떤 계정인지 확인(provider·역할만, 이메일 안 봄) | E31 | 과제 9 때 만든 역할 없는 github 계정 → 역할 선택 화면이 맞음 | 사용자가 역할을 고르지 않기로 함 |
-| 2026-12-11 04:29 | Supabase MCP(`execute_sql`, 쓰기) | 배포 시험용 「시험용 대회4」 만듦(대회3 문항 5개 복사, 04:36 시작) | E31 | 만들어짐 | 12/15 정리 대상 |
+| 2026-12-11 04:29 | Supabase MCP(`execute_sql`, 쓰기) | 배포 시험용 「시험용 대회4」 만듦(대회3 문항 5개 복사, 04:36 시작) | E31 | 만들어짐 | 12/15 정리 대상(뒤에 E33에서 「마감 전에 사용자가 정함」으로 바로잡음. 2026-12-14 DB에 남아 있음. 2026-12-14 기록 보완) |
 | 2026-12-11 04:42 | Playwright MCP(navigate·click·tabs·evaluate·screenshot) + Supabase MCP(`execute_sql`, 읽기) | 배포 앱 응시자 시험: 시작 전 막힘, 응시 시작, 실제 탭 전환 이탈, 마감 뒤 지각 제출, DB 대조 | E31 | Playwright 창은 탭을 바꿔도 이벤트가 안 와 이탈을 잴 수 없음 → 사용자 보통 크롬에서 화면 4 = DB 4 확인. 지각 0점 | — |
 | 2026-12-12 00:42 | 앱 안 브라우저(PDF 열기·zoom) | 사용자 질문으로 12/4판 공고 PDF 1쪽 1.1절 「마감」 확인 | E33 | 마감 뒤 저장소·Vercel·Supabase 변경 금지 → 클로드가 정한 「12/15 09:00 전 정리」가 틀림 | 사용자 지적, PLAN·메모 고침 |
 | 2026-12-12 00:42 | Supabase MCP(`execute_sql` 바꾸기 전 확인·RED·GREEN·뒤 조회, `apply_migration` 009) + Playwright MCP(외부인 별도 탭) | 외부인의 qz_contests 읽기를 4개 열로 줄임(공고 3.3절 4번 「접근 설정을 바꾼」 장면) | E32 | 시험 09 3/6 → 6/6, 배포 외부인 화면 그대로. DB 시험 01은 시험 데이터 때문에 2개 실패(009와 무관) | 01 시험 고칠지 사용자 결정 |
@@ -121,13 +122,24 @@
 | 2026-12-12 23:53 | Supabase MCP(`apply_migration`, `execute_sql`) + TDD(시험 먼저) | 빈칸 문자 승인 우회와 글자 수 제한 고침 | 마이그레이션 010, DB 시험 10 | 실패 17/25 → 25/25, 02~04 55/55 | — |
 | 2026-12-12 23:57 | vitest + Playwright MCP(로컬) | 없는 대회 순위표 안내, README·DESIGN 고침 | E42 | 79/79, 화면 4가지 확인 | — |
 | 2026-12-13 00:07 | Supabase MCP + vitest + Context7(Next.js 헤더 문서) | 보안 헤더, DB 전체 회귀, schema.sql 대조 | E43 | 80/80, 207/207, 180개 항목 같음 | 첫 대조는 스크립트 오류로 함수가 모두 다르게 나와 고쳐 다시 함 |
-| 2026-12-13 00:34 | Playwright MCP(배포 앱) + Supabase MCP(읽기) | 로그인 전체 흐름과 이탈 빈틈 확인 | E44 | 공고대로, 이탈 빈틈 2가지 확인 | 사용자 결정 대기 |
+| 2026-12-13 00:34 | Playwright MCP(배포 앱) + Supabase MCP(읽기) | 로그인 전체 흐름과 이탈 빈틈 확인 | E44 | 공고대로, 이탈 빈틈 2가지 확인 | 사용자 결정 대기(이 줄을 적을 때). 사용자가 2026-12-13 00:38 「빈틈 2가지 고쳐」로 정해 E45에서 고침(2026-12-14 기록 보완) |
 | 2026-12-13 01:05 | vitest(시험 먼저) + 실제 Chrome·Edge 시험대(CDP) | 화면 이탈 빈틈 고침 | E45 | 93/93, 21가지 상황 맞음 | 다른 창이 앞으로 나와 섞인 측정은 다시 잼 |
 | 2026-12-13 01:20 | 실제 Chrome(CDP) + Playwright + Supabase MCP | 배포 앱 이탈 기록 대조(응시 화면·출제자 화면·DB) | E46 | 세 곳 모두 일치 | 대회8은 시작해서 남음 |
+| 2026-12-10 17:20 | `evidence`(프로젝트 스킬, Skill 도구로 부름) | E17 보강: 「qa-engineer로 비교했다」고 한 보고(실제는 cmp 직접 실행)를 증거로 남김 | `raw/E17-skill-use-not-logged.md` | — | — |
+| 2026-12-10 17:45 | `superpowers:systematic-debugging`(플러그인 스킬, Skill 도구로 부름) | 과제 11 포도 문항 승인 때 사용자 화면에 「막힘」이 안 보인 원인 찾기 | `raw/E18-task11-setter-check.md` | DB는 막았고, result가 놓인 곳이 원인 | 0c3bc1a에서 고침(E18) |
+| 2026-12-13 01:32~01:45 | Playwright MCP(출제자1 탭) + Supabase MCP(`execute_sql`, 읽기) | 시험용 대회9를 앱 화면으로 열고 문항 5개를 넣어 승인함. 사용자가 자기 크롬에서 직접 응시하는 동안 출제자 응시 목록을 약 1초마다 다시 읽고, 끝난 뒤 DB 조회 | E48 | 응시 화면 5번, 출제자 화면 5, DB 5 | — |
+| 2026-12-13 01:50~01:58 | Supabase MCP(`execute_sql`, 읽기, 이메일 열은 읽지 않음) + curl(Bash, 쿠키 없음) | 사용자가 깃허브 계정으로 직접 응시한 결과를 DB와 순위표에 대조 | E49 | 점수 2점, 걸린 시간 12초가 DB·순위표와 같음 | — |
+| 2026-12-13 02:01~02:02 | Supabase MCP(`execute_sql`, 쓰기) + Bash(curl, vitest, tsc, eslint, build) | 사용자 결정으로 시험용 대회1 삭제(첫 삭제는 DB 잠금이 막음, 트리거를 끄지 않고 승인 2개를 취소한 뒤 한 묶음으로 지움)와 앱 개발 마감 점검 | E50 | 93/93, tsc·eslint 0, 빌드 성공. 배포 첫 화면에서 대회1 사라짐 | — |
+| 2026-12-14 18:12~18:31 | Bash(git, vitest, tsc, eslint, build, curl) + Supabase MCP(`execute_sql`·`list_migrations`·`get_advisors`, 읽기만) + 세션 목록(`list_sessions`) + 대화 기록(JSONL) 검색 | 사용자 요청으로 보고서를 뺀 제출 전 점검. 고치지 않고 찾은 문제만 보고 | E51 | 문제 C-1~C-18(E51 2절) | 사용자가 문서 수정 9건만 승인(2026-12-14) |
+| 2026-12-14 20:11~20:20 | 스킬 `db-test`(pgTAP 207개를 Supabase MCP `execute_sql`로, `begin … rollback`) + Bash(vitest, tsc, eslint, build) + Supabase MCP(`execute_sql`, schema.sql 대조는 읽기만) + Playwright MCP(로그인하지 않은 배포 화면) | 사용자 요청으로 마감 전 필수 검증. 고치지 않고 결과만 보고 | E52 | DB 207/207, 단위 93/93, tsc·eslint·build 통과, schema.sql과 DB 같음, S01(인증 화면까지)·S13·S14·표지 점검 통과. 클로드의 순위표 시험 실수 1건(행을 기다리지 않음, 다시 실행) | 로그인이 필요한 확인은 사용자 몫 |
 
-(위 9줄은 2026-12-11 기록 점검에서 대화 기록의 실제 호출 시각과 대조해 더함. 표의 줄은 적은 순서라 시각 순서와 다름)
+(위 7줄 가운데 앞 6줄은 2026-12-14 기록 점검에서 대화 기록의 실제 호출 시각과 대조해 더함. 그 6줄의 앞 2줄은 2026-12-10에 썼는데 이 표에서 빠졌던 것. 마지막 1줄(E52)은 2026-12-14 20:2x 실행 직후 적음)
+
+(2026-12-11 00:32 Context7부터 01:21 `capture.ps1`까지 9줄은 2026-12-11 기록 점검에서 대화 기록의 실제 호출 시각과 대조해 더함. 표의 줄은 적은 순서라 시각 순서와 다름)
 
 ## 아직 쓰지 않은 것(2026-12-11 기록 점검 기준)
 
 - 서브에이전트 product-manager, backend-developer, frontend-developer, qa-engineer: 맡긴 일 없음(qa-engineer는 E17에서 부른 적 없이 「활용했다」고 잘못 보고했던 것)
 - Playwright MCP: 아직 안 씀(과제 14 배포 시험에서 씀)
+
+(2026-12-14 덧붙임: 그 뒤 qa-engineer는 2026-12-11 03:19 과제 13 QA 리뷰에, Playwright MCP는 2026-12-11 04:24부터 씀. 마감까지 맡긴 일이 없는 것은 서브에이전트 product-manager, backend-developer, frontend-developer 3개임. 대화 기록의 Agent 호출로 확인)
